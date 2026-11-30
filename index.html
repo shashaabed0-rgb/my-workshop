@@ -68,7 +68,7 @@
 
     .app-container {
       width: 100%;
-      max-width: 480px;
+      max-width: 1080px;
       height: 100%;
       background: var(--app-bg);
       position: relative;
@@ -76,7 +76,76 @@
       flex-direction: column;
       overflow: hidden;
       overscroll-behavior: none;
-      box-shadow: 0 0 20px rgba(0,0,0,0.15);
+      box-shadow: 0 0 24px rgba(0,0,0,0.18);
+    }
+
+    .home-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .home-stats-section {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .home-stats-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+    .home-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .home-stat-tile {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+    }
+    .home-stat-tile:active { transform: scale(0.98); }
+    .home-stat-tile.st-shop { border-right: 4px solid #0284c7; }
+    .home-stat-tile.st-open { border-right: 4px solid #d97706; }
+    .home-stat-tile.st-ready { border-right: 4px solid #16a34a; }
+    .home-stat-tile.st-delivered { border-right: 4px solid #64748b; }
+    .home-stat-tile.st-debt { border-right: 4px solid #dc2626; }
+    .home-stat-tile.st-total { border-right: 4px solid #0f172a; }
+    .home-stat-label { font-size: 12.5px; font-weight: 800; color: #334155; }
+    .home-stat-val { font-size: 16px; font-weight: 900; color: #0f172a; }
+
+    @media (min-width: 768px) {
+      .home-actions-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+      .home-stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .cards-list-container {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        align-items: start;
+        gap: 12px;
+      }
+      #quickSearchResults {
+        display: none;
+      }
+      .receive-form-card {
+        max-width: 680px;
+        width: 100%;
+        margin: 0 auto;
+      }
     }
 
     /* صفحة تسجيل الدخول الإجبارية */
@@ -1754,7 +1823,7 @@
       <button type="button" class="sidebar-drawer-header" onclick="toggleSidebarDrawer('drawerSettings')">
         <span class="drawer-header-right">
           <span class="drawer-icon">⚙️</span>
-          <span>الإعدادات والسحابة</span>
+          <span>الإعدادات</span>
         </span>
         <span class="drawer-header-left">
           <span class="drawer-arrow">▼</span>
@@ -1766,7 +1835,7 @@
           <span class="sidebar-item-arrow">◀</span>
         </button>
         <button class="sidebar-item" id="sidebarSyncBtn" onclick="openSection('syncSection'); toggleSidebar();">
-          <span class="sidebar-item-label"><span>☁️</span><span>السحابة والنسخ الاحتياطي</span></span>
+          <span class="sidebar-item-label"><span>☁️</span><span>النسخ الاحتياطي</span></span>
           <span class="sidebar-item-arrow">◀</span>
         </button>
       </div>
@@ -1963,22 +2032,51 @@
   </div>
 
   <div class="main-content" id="homeSection">
-    <div class="action-card receive" id="homeCardReceive" onclick="openSectionWithPermission('receiveSection', 'canReceive')">
-      <div class="action-icon">➕</div>
-      <div class="action-title">استلام جهاز جديد</div>
-      <div class="action-sub">تسجيل جهاز جديد أو مرتجع (1000+)</div>
+    <div class="home-actions-grid">
+      <div class="action-card receive" id="homeCardReceive" onclick="openSectionWithPermission('receiveSection', 'canReceive')">
+        <div class="action-icon">➕</div>
+        <div class="action-title">استلام جهاز جديد</div>
+      </div>
+
+      <div class="action-card open-file" id="homeCardOpen" onclick="openSectionWithPermission('openFileSection', 'canMaintain')">
+        <div class="action-icon">📂</div>
+        <div class="action-title">فتح ملف جهاز</div>
+      </div>
+
+      <div class="action-card deliver" id="homeCardDeliver" onclick="openSectionWithPermission('deliverSection', 'canDeliver')">
+        <div class="action-icon">✅</div>
+        <div class="action-title">تسليم الجهاز</div>
+      </div>
     </div>
 
-    <div class="action-card open-file" id="homeCardOpen" onclick="openSectionWithPermission('openFileSection', 'canMaintain')">
-      <div class="action-icon">📂</div>
-      <div class="action-title">فتح ملف جهاز</div>
-      <div class="action-sub">فحص التكلفة • قيد الصيانة • انتهاء الصيانة</div>
-    </div>
-
-    <div class="action-card deliver" id="homeCardDeliver" onclick="openSectionWithPermission('deliverSection', 'canDeliver')">
-      <div class="action-icon">✅</div>
-      <div class="action-title">قائمة تسليم الجهاز</div>
-      <div class="action-sub">إشعار التسليم وتأكيد التسليم (كاش / دين)</div>
+    <div class="home-stats-section">
+      <div class="home-stats-title">إحصائيات المحل</div>
+      <div class="home-stats-grid">
+        <div class="home-stat-tile st-shop" onclick="openFilteredAllDevices('in_shop')">
+          <span class="home-stat-label">بالمحل</span>
+          <span class="home-stat-val" id="homeStatInShop">0</span>
+        </div>
+        <div class="home-stat-tile st-open" onclick="openFilteredAllDevices('open')">
+          <span class="home-stat-label">قيد الصيانة</span>
+          <span class="home-stat-val" id="homeStatOpen">0</span>
+        </div>
+        <div class="home-stat-tile st-ready" onclick="openFilteredAllDevices('closed')">
+          <span class="home-stat-label">جاهز للتسليم</span>
+          <span class="home-stat-val" id="homeStatReady">0</span>
+        </div>
+        <div class="home-stat-tile st-delivered" onclick="openFilteredAllDevices('delivered')">
+          <span class="home-stat-label">المسلّمة</span>
+          <span class="home-stat-val" id="homeStatDelivered">0</span>
+        </div>
+        <div class="home-stat-tile st-debt" id="homeStatDebtTile" onclick="openDebtDevicesSection()">
+          <span class="home-stat-label" style="color:#b91c1c;">ملفات الدين</span>
+          <span class="home-stat-val" id="homeStatDebt" style="color:#b91c1c;">0</span>
+        </div>
+        <div class="home-stat-tile st-total" onclick="openFilteredAllDevices('all')">
+          <span class="home-stat-label">الإجمالي</span>
+          <span class="home-stat-val" id="homeStatTotal">0</span>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2206,7 +2304,7 @@
 
         <hr class="settings-inner-divider">
 
-        <div class="settings-sub-hint">فعّل أو ألغِ أي عنصر، ويمكنك تعديل اسمه في الرسالة المرسلة للزبون:</div>
+        
 
         <div class="wa-fields-list" id="waFieldsList">
           <div class="wa-field-row" id="waRow_showTitle">
@@ -2310,73 +2408,27 @@
     </div>
   </div>
 
-  <!-- قسم السحابة والنسخ الاحتياطي -->
+  <!-- قسم النسخ الاحتياطي -->
   <div class="section-view" id="syncSection">
-    <h3 style="margin-top: 2px;">☁️ العمل السحابي والمزامنة</h3>
-
-    <div class="cloud-status-banner local" id="cloudSectionStatusBanner">
-      <span id="cloudSectionStatusText">⚪ الوضع المحلي (غير متصل بالسحابة)</span>
-      <span id="cloudLastSyncText" style="font-size:11px;"></span>
-    </div>
+    <h3 style="margin-top: 2px;">💾 النسخ الاحتياطي</h3>
 
     <div class="settings-box">
-      <div style="font-size:14px; font-weight:900; color:var(--accent-dark);">ربط قاعدة البيانات السحابية (Supabase)</div>
-      <div class="settings-sub-hint">يزامن الأجهزة، الموظفين، الصلاحيات، وأرقام الوصلات لحظياً بين هاتف المدير وهواتف الموظفين.</div>
-
-      <div class="form-group">
-        <label>رابط مشروع Supabase (Project URL)</label>
-        <input type="url" id="cloudDbUrlInput" style="direction:ltr; text-align:left;" placeholder="https://xxxx.supabase.co">
+      <div class="wa-field-row active-row" style="justify-content:space-between;">
+        <label for="autoBackup9PmToggle" class="wa-static-label">⏰ نسخ احتياطي يومي تلقائي (9:00 مساءً)</label>
+        <input type="checkbox" id="autoBackup9PmToggle" style="width:20px; height:20px;" checked onchange="toggleAutoBackup9Pm(this.checked)">
       </div>
+      <div id="autoBackupStatusText" style="font-size:12px; font-weight:700; color:#475569;"></div>
 
-      <div class="form-group">
-        <label>مفتاح Supabase (Anon / Public Key)</label>
-        <input type="text" id="cloudDbKeyInput" style="direction:ltr; text-align:left;" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
-      </div>
-
-      <div class="form-group">
-        <label>كود المحل / الغرفة (Sync Room ID)</label>
-        <input type="text" id="cloudRoomInput" style="direction:ltr; text-align:left;" placeholder="dimashqi_main" value="dimashqi_main">
-      </div>
-
-      <div class="actions-row">
-        <button type="button" class="btn-primary" onclick="saveAndConnectCloud()">☁️ حفظ واتصال</button>
-        <button type="button" class="btn-success" onclick="syncWithCloudNow(true)">🔄 مزامنة الآن</button>
-      </div>
-
-      <div class="actions-row" style="margin-top:2px;">
-        <button type="button" class="btn-edit" onclick="copyEmployeeQuickCode()">📤 نسخ كود الربط للموظفين</button>
-        <button type="button" class="btn-danger" onclick="disconnectCloud()">🔌 فصل السحابة</button>
-      </div>
-
-      <hr class="settings-inner-divider">
-      <div class="form-group">
-        <label>لصق كود الربط السريع (لأجهزة الموظفين)</label>
-        <div class="search-bar">
-          <input type="text" id="syncQuickCodeInput" placeholder="ألصق الكود هنا...">
-          <button type="button" class="scan-btn" onclick="applyQuickConnectCode(document.getElementById('syncQuickCodeInput').value)">تفعيل</button>
-        </div>
-      </div>
-
-      <div class="cloud-guide-box">
-        <strong>📌 كود SQL المطلوب لمرة واحدة في Supabase (SQL Editor):</strong><br>
-        <code style="display:block; direction:ltr; text-align:left; background:#0f172a; color:#e2e8f0; padding:8px; border-radius:8px; margin:6px 0; font-size:11px; white-space:pre-wrap;">create table if not exists dimashqi_sync (
-  room_id text primary key,
-  data jsonb not null default '{}'::jsonb,
-  updated_at bigint not null default 0
-);
-alter table dimashqi_sync enable row level security;
-create policy "Allow public read write" on dimashqi_sync for all using (true) with check (true);</code>
-        بعدها انسخ <strong>Project URL</strong> و <strong>anon public key</strong> من إعدادات API في Supabase، ثم اضغط <strong>حفظ واتصال</strong>.
-      </div>
-    </div>
-
-    <div class="settings-box">
-      <div style="font-size:14px; font-weight:900; color:var(--text);">💾 النسخ الاحتياطي المحلي (JSON)</div>
-      <button class="btn-primary" onclick="exportBackup()">تحميل نسخة احتياطية (JSON)</button>
+      <button type="button" class="btn-primary" onclick="exportBackup()">⬇️ تحميل نسخة احتياطية الآن (JSON)</button>
       <div class="form-group" style="margin-top:4px;">
-        <label>استعادة نسخة احتياطية</label>
+        <label>استعادة نسخة احتياطية من ملف</label>
         <input type="file" accept=".json" onchange="importBackup(event)">
       </div>
+    </div>
+
+    <div class="settings-box">
+      <div style="font-size:13.5px; font-weight:900; color:#0f172a;">📅 النسخ اليومية المحفوظة تلقائياً (9:00 م)</div>
+      <div id="dailyBackupsList" style="display:flex; flex-direction:column; gap:7px;"></div>
     </div>
   </div>
 </div>
@@ -2560,6 +2612,8 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     const showDebt = hasPermission('canViewDebt');
     if (debtBtn) debtBtn.style.display = showDebt ? 'flex' : 'none';
     if (debtStatRow) debtStatRow.style.display = showDebt ? 'flex' : 'none';
+    const homeDebtTile = document.getElementById('homeStatDebtTile');
+    if (homeDebtTile) homeDebtTile.style.display = showDebt ? 'flex' : 'none';
 
     const settingsBtn = document.getElementById('sidebarSettingsBtn');
     if (settingsBtn) settingsBtn.style.display = mgr ? 'flex' : 'none';
@@ -2908,9 +2962,6 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     const btn = document.getElementById('headerCloudBtn');
     const dot = document.getElementById('headerCloudDot');
     const txt = document.getElementById('headerCloudText');
-    const banner = document.getElementById('cloudSectionStatusBanner');
-    const bannerText = document.getElementById('cloudSectionStatusText');
-    const lastSyncEl = document.getElementById('cloudLastSyncText');
 
     if (!navigator.onLine) state = 'error';
 
@@ -2918,9 +2969,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       if (btn) btn.className = 'cloud-pill-btn';
       if (dot) dot.innerText = '⚪';
       if (txt) txt.innerText = 'محلي';
-      if (banner) banner.className = 'cloud-status-banner local';
-      if (bannerText) bannerText.innerText = '⚪ الوضع المحلي';
-      return;
+            return;
     }
 
     if (state === 'syncing') {
@@ -2934,18 +2983,13 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       if (btn) btn.className = 'cloud-pill-btn error';
       if (dot) dot.innerText = '🔴';
       if (txt) txt.innerText = 'غير متصل';
-      if (banner) banner.className = 'cloud-status-banner error';
-      if (bannerText) bannerText.innerText = '🔴 لا يوجد اتصال بالإنترنت (يعمل محلياً)';
-      return;
+            return;
     }
 
     if (btn) btn.className = 'cloud-pill-btn online';
     if (dot) dot.innerText = '🟢';
     if (txt) txt.innerText = 'متزامن';
-    if (banner) banner.className = 'cloud-status-banner connected';
-    if (bannerText) bannerText.innerText = `🟢 متزامن مع جميع الأجهزة`;
-    if (lastSyncEl && detailText) lastSyncEl.innerText = detailText;
-  }
+      }
 
   window.addEventListener('online', () => {
     updateCloudStatusUI('syncing');
@@ -2963,89 +3007,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     }
   }
 
-  function saveAndConnectCloud() {
-    const urlEl = document.getElementById('cloudDbUrlInput');
-    const keyEl = document.getElementById('cloudDbKeyInput');
-    const roomEl = document.getElementById('cloudRoomInput');
-    const cleanUrl = cleanSupabaseBaseUrl(urlEl.value);
-    const key = (keyEl.value || '').trim();
-    const room = (roomEl.value || 'dimashqi_main').trim() || 'dimashqi_main';
 
-    if (!cleanUrl || !cleanUrl.startsWith('https://')) {
-      showFieldError(urlEl, '⚠️ أدخل رابط مشروع Supabase الصحيح');
-      return;
-    }
-    clearFieldError(urlEl);
-    if (!key) {
-      showFieldError(keyEl, '⚠️ أدخل مفتاح Supabase (Anon Key)');
-      return;
-    }
-    clearFieldError(keyEl);
-
-    cloudConfig = { url: cleanUrl, key, room };
-    safeSetStorage('dimashqi_cloud_config', JSON.stringify(cloudConfig));
-    startCloudAutoSyncLoop();
-    syncWithCloudNow(true);
-  }
-
-  function disconnectCloud() {
-    cloudConfig = { url: '', key: '', room: 'dimashqi_main' };
-    safeRemoveStorage('dimashqi_cloud_config');
-    if (cloudSyncTimer) clearInterval(cloudSyncTimer);
-    document.getElementById('cloudDbUrlInput').value = '';
-    const keyEl = document.getElementById('cloudDbKeyInput');
-    if (keyEl) keyEl.value = '';
-    updateCloudStatusUI();
-    showToast('تم فصل الربط السحابي والعودة للوضع المحلي');
-  }
-
-  function copyEmployeeQuickCode() {
-    if (!isCloudConfigured()) {
-      showToast('⚠️ قم بحفظ رابط السحابة أولاً');
-      return;
-    }
-    const payload = btoa(unescape(encodeURIComponent(JSON.stringify(cloudConfig))));
-    const code = 'DMQ-CLOUD:' + payload;
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(() => showToast('✅ تم نسخ كود الربط السريع للموظفين'));
-        return;
-      }
-    } catch (e) {}
-    const ta = document.createElement('textarea');
-    ta.value = code;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    showToast('✅ تم نسخ كود الربط السريع للموظفين');
-  }
-
-  function applyQuickConnectCode(rawCode) {
-    const str = String(rawCode || '').trim();
-    if (!str) return;
-    try {
-      const b64 = str.startsWith('DMQ-CLOUD:') ? str.slice('DMQ-CLOUD:'.length) : str;
-      const parsed = JSON.parse(decodeURIComponent(escape(atob(b64))));
-      if (!parsed || !parsed.url || !parsed.url.startsWith('https://') || !parsed.key) {
-        showToast('❌ كود الربط غير صالح');
-        return;
-      }
-      cloudConfig = { url: cleanSupabaseBaseUrl(parsed.url), key: parsed.key, room: parsed.room || 'dimashqi_main' };
-      safeSetStorage('dimashqi_cloud_config', JSON.stringify(cloudConfig));
-      const urlInput = document.getElementById('cloudDbUrlInput');
-      const keyInput = document.getElementById('cloudDbKeyInput');
-      const roomInput = document.getElementById('cloudRoomInput');
-      if (urlInput) urlInput.value = cloudConfig.url;
-      if (keyInput) keyInput.value = cloudConfig.key;
-      if (roomInput) roomInput.value = cloudConfig.room;
-      startCloudAutoSyncLoop();
-      syncWithCloudNow(true);
-      showToast('✅ تم ربط الجهاز بالسحابة بنجاح');
-    } catch (e) {
-      showToast('❌ كود الربط غير صحيح');
-    }
-  }
 
   function mergeDeviceArrays(localArr, remoteArr, deletedSet) {
     const map = new Map();
@@ -3168,6 +3130,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       }
 
       updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
       applyUserPermissionsUI();
       loadAppSettings();
       if (isManager() && document.getElementById('settingsSection').classList.contains('active')) {
@@ -3210,12 +3316,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     renderReceiveDeviceTypeButtons();
     applyUserPermissionsUI();
 
-    const urlInput = document.getElementById('cloudDbUrlInput');
-    const keyInput = document.getElementById('cloudDbKeyInput');
-    const roomInput = document.getElementById('cloudRoomInput');
-    if (urlInput && cloudConfig.url) urlInput.value = cloudConfig.url;
-    if (keyInput && cloudConfig.key) keyInput.value = cloudConfig.key;
-    if (roomInput && cloudConfig.room) roomInput.value = cloudConfig.room;
+
 
     updateCloudStatusUI();
     if (isCloudConfigured()) {
@@ -3773,6 +3874,19 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     const debtTotalLabel = document.getElementById('debtSectionTotalLabel');
     if (debtTotalLabel) debtTotalLabel.innerText = `${debtCount} ملف`;
 
+    const hShop = document.getElementById('homeStatInShop');
+    const hOpen = document.getElementById('homeStatOpen');
+    const hReady = document.getElementById('homeStatReady');
+    const hDeliv = document.getElementById('homeStatDelivered');
+    const hDebt = document.getElementById('homeStatDebt');
+    const hTotal = document.getElementById('homeStatTotal');
+    if (hShop) hShop.innerText = inShopCount;
+    if (hOpen) hOpen.innerText = openCount;
+    if (hReady) hReady.innerText = readyCount;
+    if (hDeliv) hDeliv.innerText = deliveredCount;
+    if (hDebt) hDebt.innerText = debtCount;
+    if (hTotal) hTotal.innerText = totalReceived;
+
     safeSetStorage('dimashqi_devices', JSON.stringify(devices));
   }
 
@@ -4201,6 +4315,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     document.getElementById('homeSection').style.display = 'flex';
     document.getElementById('topSearchContainer').style.display = 'flex';
     updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
     try { history.replaceState({ view: 'home' }, ''); } catch(e) {}
   }
 
@@ -4238,7 +4496,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       loadAppSettings();
       renderStaffListUI();
     } else if (sectionId === 'syncSection') {
-      updateCloudStatusUI();
+      renderDailyBackupsUI();
     }
   }
 
@@ -4618,6 +4876,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       matchedDuplicateDevice.updatedAt = Date.now();
 
       updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
       pushToCloudIfConnected();
       resetReceiveForm();
       goHome();
@@ -4649,6 +5051,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     });
 
     updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
     pushToCloudIfConnected();
     resetReceiveForm();
     goHome();
@@ -5052,6 +5598,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     appendDeviceWorkLog(dev, 'فحص التكلفة');
     dev.updatedAt = Date.now();
     updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
     pushToCloudIfConnected();
     applyCardVisualStageInline(devIdx);
 
@@ -5082,6 +5772,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       dev.maintainedBy = getCurrentUser().name;
       dev.updatedAt = Date.now();
       updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
       pushToCloudIfConnected();
 
       const costTextEl = document.getElementById(`costValueText_${devIdx}`);
@@ -5103,6 +5937,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     appendDeviceWorkLog(dev, 'قيد الصيانة');
     dev.updatedAt = Date.now();
     updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
     pushToCloudIfConnected();
     applyCardVisualStageInline(devIdx);
 
@@ -5117,6 +6095,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       devices[devIdx].updatedAt = Date.now();
     }
     updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
     pushToCloudIfConnected();
 
     const btn = document.getElementById(`saveNotesBtn_${devIdx}`);
@@ -5172,6 +6294,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
 
     hideCloseFileModal();
     updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
     pushToCloudIfConnected();
     renderOpenDevices();
     renderDeliverDevices();
@@ -5187,6 +6453,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       autoSyncOpenFields(devIdx);
     }
     updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
 
     const isReady = forceReadyStatus || dev.status === 'closed' || dev.status === 'delivered';
     const cleanPhone = normalizeSyrianPhoneForWhatsApp(dev.phone);
@@ -5215,6 +6625,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       autoSyncOpenFields(devIdx);
     }
     updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
 
     const isReady = forceReadyStatus || dev.status === 'closed' || dev.status === 'delivered';
     const reportText = buildDeviceReportText(dev, dev.workDone, dev.cost, isReady);
@@ -5363,6 +6917,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     dev.updatedAt = Date.now();
 
     updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
     pushToCloudIfConnected();
     renderDeliverDevices();
     renderAllDevices();
@@ -5381,6 +7079,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       dev.paymentStatus = 'cash';
       dev.updatedAt = Date.now();
       updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
       pushToCloudIfConnected();
       refreshActiveViews();
     });
@@ -5617,6 +7459,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     safeSetStorage('dimashqi_devices', JSON.stringify(devices));
 
     updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
     pushToCloudIfConnected();
     closeEditModal();
     refreshActiveViews(devIdx);
@@ -5647,6 +7633,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     }
     devices.splice(devIdx, 1);
     updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
     pushToCloudIfConnected();
     refreshActiveViews();
   }
@@ -5768,6 +7898,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
         }
         sanitizeReceiptIds();
         updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
         applyUserPermissionsUI();
         pushToCloudIfConnected();
         refreshActiveViews();
@@ -5778,6 +8052,150 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
   }
 
   updateCounter();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      updateCounter();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
 
   /* تسجيل Service Worker وتفعيل التثبيت كتطبيق (PWA) */
   let deferredInstallPrompt = null;
