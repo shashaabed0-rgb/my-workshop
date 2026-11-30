@@ -2152,6 +2152,11 @@
       <span class="sidebar-item-arrow">📋</span>
     </button>
 
+    <button type="button" class="sidebar-direct-btn" id="sidebarShowcaseBtn" style="border-color:#7dd3fc;" onclick="openSectionWithPermission('showcaseSection', 'canManageShowcase'); toggleSidebar();">
+      <span class="drawer-header-right"><span class="drawer-icon">🛍️</span><span>صفحة الورشة والمنتجات</span></span>
+      <span class="sidebar-item-arrow">◀</span>
+    </button>
+
     <button type="button" class="sidebar-direct-btn" onclick="openAboutModal(); toggleSidebar();">
       <span class="drawer-header-right"><span class="drawer-icon">ℹ️</span><span>حول التطبيق</span></span>
       <span style="font-size:11px; font-weight:800; color:#64748b;">v0.1.0</span>
@@ -2333,6 +2338,7 @@
           <label class="perm-check-label"><input type="checkbox" id="editPerm_delete"> حذف الملفات</label>
           <label class="perm-check-label"><input type="checkbox" id="editPerm_debt"> عرض ملفات الدين</label>
           <label class="perm-check-label"><input type="checkbox" id="editPerm_share"> إرسال واتساب ومشاركة</label>
+          <label class="perm-check-label"><input type="checkbox" id="editPerm_showcase"> صفحة الورشة والمنتجات</label>
         </div>
       </div>
 
@@ -2575,6 +2581,63 @@
   </div>
 
   
+  <div class="section-view" id="showcaseSection">
+    <h3 style="margin-top: 2px;">🛍️ صفحة الورشة والمنتجات</h3>
+
+    <div class="settings-box">
+      <div style="font-size:13.5px; font-weight:900; color:var(--accent-dark);">➕ إضافة جهاز أو منتج جديد للعرض</div>
+      <div class="actions-row">
+        <div class="form-group">
+          <label>اسم الجهاز / المنتج</label>
+          <input type="text" id="pubProductNameInput" autocomplete="off" placeholder="مثال: انفرتر 5KW">
+        </div>
+        <div class="form-group">
+          <label>السعر</label>
+          <input type="text" id="pubProductPriceInput" autocomplete="off" placeholder="مثال: 320$">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>مواصفات إضافية (اختياري)</label>
+        <input type="text" id="pubGalleryCaptionInput" autocomplete="off" placeholder="مثال: كفالة سنة، جديد...">
+      </div>
+      <input type="file" id="pubGalleryFileInput" accept="image/*" multiple style="display:none;" onchange="handlePublicGalleryUpload(event)">
+      <button type="button" class="btn-primary" id="pubUploadBtn" onclick="document.getElementById('pubGalleryFileInput').click()">⬆️ اختيار صورة (أو عدة صور) وإضافة للمعرض</button>
+
+      <div id="pubGalleryAdminList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; margin-top:4px;"></div>
+    </div>
+
+    <div class="settings-box">
+      <div style="font-size:13.5px; font-weight:900; color:var(--accent-dark);">📞 بيانات التواصل والدعاية (أعلى الصفحة العامة)</div>
+      <div class="form-group">
+        <label>نبذة دعائية للورشة</label>
+        <textarea id="pubBioInput" placeholder="صيانة جميع أنواع الانفرترات والشواحن والبطاريات..."></textarea>
+      </div>
+      <div class="actions-row">
+        <div class="form-group">
+          <label>رقم التواصل 1</label>
+          <input type="tel" id="pubPhone1Input" autocomplete="off" placeholder="09xxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label>رقم التواصل 2</label>
+          <input type="tel" id="pubPhone2Input" autocomplete="off" placeholder="09xxxxxxxx">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>رابط صفحة فيسبوك</label>
+        <input type="url" id="pubFbInput" style="direction:ltr; text-align:left;" autocomplete="off" placeholder="https://facebook.com/...">
+      </div>
+      <div class="form-group">
+        <label>رابط حساب إنستغرام</label>
+        <input type="url" id="pubIgInput" style="direction:ltr; text-align:left;" autocomplete="off" placeholder="https://instagram.com/...">
+      </div>
+      <div class="form-group">
+        <label>رابط مجموعة الواتساب</label>
+        <input type="url" id="pubWaGroupInput" style="direction:ltr; text-align:left;" autocomplete="off" placeholder="https://chat.whatsapp.com/...">
+      </div>
+      <button type="button" class="btn-success" onclick="savePublicShowcaseInfo()">💾 حفظ بيانات الدعاية والتواصل</button>
+    </div>
+  </div>
+
   <div class="section-view" id="adminSection">
     <h3 style="margin-top: 2px;">🛡️ إعدادات الإدارة</h3>
 
@@ -2642,6 +2705,7 @@
             <label class="perm-check-label"><input type="checkbox" id="perm_delete"> حذف الملفات</label>
             <label class="perm-check-label"><input type="checkbox" id="perm_debt"> عرض ملفات الدين</label>
             <label class="perm-check-label"><input type="checkbox" id="perm_share" checked> إرسال واتساب ومشاركة</label>
+            <label class="perm-check-label"><input type="checkbox" id="perm_showcase"> صفحة الورشة والمنتجات</label>
           </div>
         </div>
 
@@ -2673,54 +2737,7 @@
       </div>
     </div>
 
-        <div class="settings-drawer" id="adminDrawerPublicPage">
-      <button type="button" class="settings-drawer-header" onclick="toggleSettingsDrawer('adminDrawerPublicPage'); loadPublicShowcaseAdminUI();">
-        <span>🌐 صفحة الورشة والدعاية والصور</span>
-        <span class="settings-drawer-arrow">▼</span>
-      </button>
-      <div class="settings-drawer-body">
-        <div class="form-group">
-          <label>نبذة دعائية للورشة (تظهر في الرابط العام)</label>
-          <textarea id="pubBioInput" placeholder="صيانة جميع أنواع الانفرترات والشواحن والبطاريات..."></textarea>
-        </div>
-        <div class="actions-row">
-          <div class="form-group">
-            <label>رقم التواصل 1</label>
-            <input type="tel" id="pubPhone1Input" autocomplete="off" placeholder="09xxxxxxxx">
-          </div>
-          <div class="form-group">
-            <label>رقم التواصل 2</label>
-            <input type="tel" id="pubPhone2Input" autocomplete="off" placeholder="09xxxxxxxx">
-          </div>
-        </div>
-        <div class="form-group">
-          <label>رابط صفحة فيسبوك</label>
-          <input type="url" id="pubFbInput" style="direction:ltr; text-align:left;" autocomplete="off" placeholder="https://facebook.com/...">
-        </div>
-        <div class="form-group">
-          <label>رابط حساب إنستغرام</label>
-          <input type="url" id="pubIgInput" style="direction:ltr; text-align:left;" autocomplete="off" placeholder="https://instagram.com/...">
-        </div>
-        <div class="form-group">
-          <label>رابط مجموعة الواتساب</label>
-          <input type="url" id="pubWaGroupInput" style="direction:ltr; text-align:left;" autocomplete="off" placeholder="https://chat.whatsapp.com/...">
-        </div>
-        <button type="button" class="btn-success" onclick="savePublicShowcaseInfo()">💾 حفظ بيانات الدعاية والتواصل</button>
-
-        <hr class="settings-inner-divider">
-        <div style="font-size:13px; font-weight:900; color:var(--accent-dark);">📸 معرض صور الأجهزة والمنتجات (مساحة 1GB)</div>
-        <div class="form-group">
-          <label>وصف أو سعر المنتج (اختياري)</label>
-          <input type="text" id="pubGalleryCaptionInput" autocomplete="off" placeholder="مثال: انفرتر 5KW متوفر لدينا...">
-        </div>
-        <input type="file" id="pubGalleryFileInput" accept="image/*" style="display:none;" onchange="handlePublicGalleryUpload(event)">
-        <button type="button" class="btn-primary" id="pubUploadBtn" onclick="document.getElementById('pubGalleryFileInput').click()">⬆️ إضافة صورة للمعرض</button>
-
-        <div id="pubGalleryAdminList" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;"></div>
-      </div>
-    </div>
-
-    <div class="settings-drawer" id="settingsDrawerStorage">
+        <div class="settings-drawer" id="settingsDrawerStorage">
       <button type="button" class="settings-drawer-header" onclick="toggleSettingsDrawer('settingsDrawerStorage'); renderStorageStatsUI();">
         <span>📊 المساحة المستهلكة من الاستضافة</span>
         <span class="settings-drawer-arrow">▼</span>
@@ -3057,14 +3074,14 @@
         u = {
           id: 'manager_1', name: 'المدير العام', email, title: 'المدير العام',
           role: 'manager', active: true,
-          perms: { canReceive: true, canMaintain: true, canDeliver: true, canEdit: true, canDelete: true, canViewDebt: true, canShareReport: true }
+          perms: { canReceive: true, canMaintain: true, canDeliver: true, canEdit: true, canDelete: true, canViewDebt: true, canShareReport: true, canManageShowcase: true }
         };
         usersList = [u, ...usersList.filter(x => x.id !== 'manager_1' && x.role !== 'manager')];
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       } else if (u.role !== 'manager') {
         u.role = 'manager';
         u.active = true;
-        u.perms = { canReceive: true, canMaintain: true, canDeliver: true, canEdit: true, canDelete: true, canViewDebt: true, canShareReport: true };
+        u.perms = { canReceive: true, canMaintain: true, canDeliver: true, canEdit: true, canDelete: true, canViewDebt: true, canShareReport: true, canManageShowcase: true };
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       return u;
@@ -3075,7 +3092,7 @@
         u = {
           id: 'manager_1', name: 'المدير', email, title: 'مدير المركز',
           role: 'manager', active: true,
-          perms: { canReceive: true, canMaintain: true, canDeliver: true, canEdit: true, canDelete: true, canViewDebt: true, canShareReport: true }
+          perms: { canReceive: true, canMaintain: true, canDeliver: true, canEdit: true, canDelete: true, canViewDebt: true, canShareReport: true, canManageShowcase: true }
         };
         usersList.unshift(u);
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
@@ -3083,7 +3100,7 @@
     }
     return u || {
       id: 'guest', name: email || 'مستخدم', email, title: 'موظف', role: 'employee', active: true,
-      perms: { canReceive: true, canMaintain: true, canDeliver: true, canEdit: false, canDelete: false, canViewDebt: false, canShareReport: true }
+      perms: { canReceive: true, canMaintain: true, canDeliver: true, canEdit: false, canDelete: false, canViewDebt: false, canShareReport: true, canManageShowcase: true }
     };
   }
 
@@ -3126,6 +3143,8 @@
       const el = document.getElementById(id);
       if (el) el.style.display = mgr ? 'flex' : 'none';
     });
+    const scBtn = document.getElementById('sidebarShowcaseBtn');
+    if (scBtn) scBtn.style.display = hasPermission('canManageShowcase') ? 'flex' : 'none';
     const adminLbl = document.getElementById('sidebarAdminGroupLabel');
     if (adminLbl) adminLbl.style.display = mgr ? 'block' : 'none';
   }
@@ -3567,7 +3586,8 @@
         canEdit: document.getElementById('perm_edit').checked,
         canDelete: document.getElementById('perm_delete').checked,
         canViewDebt: document.getElementById('perm_debt').checked,
-        canShareReport: document.getElementById('perm_share').checked
+        canShareReport: document.getElementById('perm_share').checked,
+        canManageShowcase: document.getElementById('perm_showcase').checked
       }
     };
 
@@ -3599,6 +3619,7 @@
     document.getElementById('editPerm_delete').checked = !!p.canDelete;
     document.getElementById('editPerm_debt').checked = !!p.canViewDebt;
     document.getElementById('editPerm_share').checked = p.canShareReport !== false;
+    document.getElementById('editPerm_showcase').checked = !!p.canManageShowcase;
     document.getElementById('editEmployeeModal').classList.add('open');
   }
 
@@ -3625,7 +3646,8 @@
       canEdit: document.getElementById('editPerm_edit').checked,
       canDelete: document.getElementById('editPerm_delete').checked,
       canViewDebt: document.getElementById('editPerm_debt').checked,
-      canShareReport: document.getElementById('editPerm_share').checked
+      canShareReport: document.getElementById('editPerm_share').checked,
+      canManageShowcase: document.getElementById('editPerm_showcase').checked
     };
 
     safeSetStorage('dimashqi_users', JSON.stringify(usersList));
@@ -3657,7 +3679,7 @@
       const permLabels = [
         p.canReceive ? 'استلام' : '', p.canMaintain ? 'صيانة' : '', p.canDeliver ? 'تسليم' : '',
         p.canEdit ? 'تعديل' : '', p.canDelete ? 'حذف' : '', p.canViewDebt ? 'الديون' : '',
-        p.canShareReport !== false ? 'واتساب/مشاركة' : ''
+        p.canShareReport !== false ? 'واتساب/مشاركة' : '', p.canManageShowcase ? 'صفحة المنتجات' : ''
       ].filter(Boolean);
 
       const card = document.createElement('div');
@@ -4186,6 +4208,7 @@
     else if (sectionId === 'deliverSection') { document.getElementById('searchDeliverInput').value = ''; renderDeliverDevices(); }
     else if (sectionId === 'allDevicesSection') renderAllDevices();
     else if (sectionId === 'debtDevicesSection') renderDebtDevices();
+    else if (sectionId === 'showcaseSection') { loadPublicShowcaseAdminUI(); }
     else if (sectionId === 'adminSection') { clearAllErrorsIn(document.getElementById('adminSection')); renderPresenceListUI(); renderStaffListUI(); renderAuditLogs(); renderStorageStatsUI(); }
     else if (sectionId === 'settingsSection') { clearAllErrorsIn(document.getElementById('settingsSection')); loadAppSettings(); renderDailyBackupsUI(); }
   }
@@ -5064,7 +5087,7 @@
   function closeAboutModal() { document.getElementById('aboutModal').classList.remove('open'); }
 
   async function loadPublicShowcaseAdminUI() {
-    if (!isManager()) return;
+    if (!hasPermission('canManageShowcase')) return;
     try {
       await refreshAuthTokenIfNeeded();
       const res = await fetch(`${SUPABASE_URL}/rest/v1/dimashqi_sync?room_id=eq.dimashqi_public_showcase&select=data`, {
@@ -5098,7 +5121,7 @@
   }
 
   async function savePublicShowcaseInfo() {
-    if (!isManager()) return;
+    if (!hasPermission('canManageShowcase')) return;
     publicShowcaseData.bio = document.getElementById('pubBioInput').value.trim();
     publicShowcaseData.phone1 = document.getElementById('pubPhone1Input').value.trim();
     publicShowcaseData.phone2 = document.getElementById('pubPhone2Input').value.trim();
@@ -5136,39 +5159,48 @@
   }
 
   async function handlePublicGalleryUpload(event) {
-    if (!isManager()) return;
-    const file = event.target.files[0];
-    if (!file) return;
+    if (!hasPermission('canManageShowcase')) return;
+    const files = Array.from(event.target.files || []);
+    if (files.length === 0) return;
     const btn = document.getElementById('pubUploadBtn');
+    const nameEl = document.getElementById('pubProductNameInput');
+    const priceEl = document.getElementById('pubProductPriceInput');
     const captionEl = document.getElementById('pubGalleryCaptionInput');
+    const title = nameEl ? nameEl.value.trim() : '';
+    const price = priceEl ? priceEl.value.trim() : '';
     const caption = captionEl ? captionEl.value.trim() : '';
-    if (btn) btn.innerText = '⏳ جاري رفع الصورة...';
+
+    if (btn) btn.innerText = `⏳ جاري رفع (${files.length})...`;
     try {
       await refreshAuthTokenIfNeeded();
-      const blob = await compressImageToBlob(file);
-      const fileName = `img_${Date.now()}_${Math.floor(Math.random() * 1000)}.jpg`;
-      const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/workshop-gallery/${fileName}`, {
-        method: 'POST',
-        headers: {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': 'Bearer ' + (authSession ? authSession.access_token : SUPABASE_ANON_KEY),
-          'Content-Type': 'image/jpeg'
-        },
-        body: blob
-      });
-      if (!upRes.ok) throw new Error('Upload failed ' + upRes.status);
-      const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/workshop-gallery/${fileName}`;
       if (!Array.isArray(publicShowcaseData.gallery)) publicShowcaseData.gallery = [];
-      publicShowcaseData.gallery.unshift({ path: fileName, url: publicUrl, caption });
+      for (const file of files) {
+        const blob = await compressImageToBlob(file);
+        const fileName = `img_${Date.now()}_${Math.floor(Math.random() * 10000)}.jpg`;
+        const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/workshop-gallery/${fileName}`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': 'Bearer ' + (authSession ? authSession.access_token : SUPABASE_ANON_KEY),
+            'Content-Type': 'image/jpeg'
+          },
+          body: blob
+        });
+        if (!upRes.ok) throw new Error('Upload failed ' + upRes.status);
+        const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/workshop-gallery/${fileName}`;
+        publicShowcaseData.gallery.unshift({ path: fileName, url: publicUrl, title, price, caption });
+      }
       await persistPublicShowcaseToCloud();
+      if (nameEl) nameEl.value = '';
+      if (priceEl) priceEl.value = '';
       if (captionEl) captionEl.value = '';
       renderPublicGalleryAdminList();
-      showToast('✅ تم رفع الصورة للمعرض');
+      showToast(`✅ تم رفع ${files.length} صورة للمعرض`);
     } catch (e) {
       showToast('❌ تعذر الرفع (تأكد من تنفيذ ملف SQL للمخزن)');
     } finally {
       event.target.value = '';
-      if (btn) btn.innerText = '⬆️ إضافة صورة للمعرض';
+      if (btn) btn.innerText = '⬆️ اختيار صورة (أو عدة صور) وإضافة للمعرض';
     }
   }
 
@@ -5189,9 +5221,21 @@
       imgEl.style.cssText = 'width:100%; height:110px; object-fit:cover;';
       const foot = document.createElement('div');
       foot.style.cssText = 'padding:6px; display:flex; flex-direction:column; gap:4px;';
+      if (item.title) {
+        const t = document.createElement('div');
+        t.style.cssText = 'font-size:12px; font-weight:900; color:#0f172a;';
+        t.innerText = item.title;
+        foot.appendChild(t);
+      }
+      if (item.price) {
+        const pr = document.createElement('div');
+        pr.style.cssText = 'font-size:12px; font-weight:900; color:#15803d; background:#dcfce7; border-radius:6px; padding:2px 6px; text-align:center;';
+        pr.innerText = 'السعر: ' + item.price;
+        foot.appendChild(pr);
+      }
       if (item.caption) {
         const cap = document.createElement('div');
-        cap.style.cssText = 'font-size:11.5px; font-weight:800; color:#0f172a;';
+        cap.style.cssText = 'font-size:11px; font-weight:700; color:#475569;';
         cap.innerText = item.caption;
         foot.appendChild(cap);
       }
