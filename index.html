@@ -29,17 +29,41 @@
       --text-muted: #475569;
       --border: #64748b;
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, textarea, select {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
+    .masked-secret-input {
+      -webkit-text-security: disc;
+      text-security: disc;
+    }
     ::-webkit-scrollbar { width: 0px; height: 0px; background: transparent; }
     
     html, body {
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       background-color: var(--bg-light);
       color: var(--text);
       display: flex;
       justify-content: center;
       overflow: hidden;
+      overscroll-behavior: none;
+      overscroll-behavior-y: none;
+      touch-action: manipulation;
     }
 
     .app-container {
@@ -51,7 +75,83 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      overscroll-behavior: none;
       box-shadow: 0 0 20px rgba(0,0,0,0.15);
+    }
+
+    /* صفحة تسجيل الدخول الإجبارية */
+    .login-page {
+      position: absolute;
+      inset: 0;
+      z-index: 500;
+      background: linear-gradient(160deg, #0f172a 0%, #0369a1 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .login-page.hidden { display: none; }
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px 16px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .login-brand-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .login-logo-box {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2.5px solid var(--accent);
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(2,132,199,0.28);
+    }
+    .login-logo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .login-title { font-size: 18px; font-weight: 900; color: #0f172a; }
+    .login-sub { font-size: 12.5px; font-weight: 700; color: #475569; }
+    .login-default-hint {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0369a1;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .login-pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .login-pass-wrap input { padding-left: 42px; }
+    .toggle-pass-btn {
+      position: absolute;
+      left: 8px;
+      background: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
     }
 
     @keyframes fieldShake {
@@ -352,7 +452,7 @@
       position: absolute;
       inset: 0;
       background: rgba(15, 23, 42, 0.5);
-      backdrop-filter: blur(2px);
+      
       z-index: 90;
       display: none;
     }
@@ -754,6 +854,8 @@
       flex: 1;
       min-height: 0;
       overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
     }
     
     .action-card { background: var(--card-bg); border: 2px solid var(--border); border-radius: 12px; padding: 16px 12px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 0 3px 8px rgba(0,0,0,0.04); flex-shrink: 0; }
@@ -774,6 +876,8 @@
       flex: 1;
       min-height: 0;
       overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
     }
     .section-view.active { display: flex; }
 
@@ -981,7 +1085,7 @@
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
-      transition: all 0.25s ease;
+      transition: border-color 0.15s ease;
     }
     .device-card.card-open { border-color: #f59e0b; }
     .card-open .card-collapsed-bar { background: linear-gradient(145deg, #fffbeb, #fef3c7); }
@@ -1217,7 +1321,7 @@
     .modal-overlay.open { display: flex; }
     #customConfirmModal { z-index: 360; }
     #deliveryPaymentModal { z-index: 250; }
-    #authModal { z-index: 320; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(4px); }
+    #authModal { z-index: 320; background: rgba(15, 23, 42, 0.85);  }
     .modal-box { background: var(--card-bg); width: 100%; max-width: 400px; max-height: 88vh; overflow-y: auto; border-radius: 14px; padding: 16px; border: 2px solid var(--border); box-shadow: 0 10px 25px rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 12px; text-align: right; }
     .modal-title { font-size: 15px; font-weight: 800; color: var(--accent-dark); display: flex; align-items: center; justify-content: space-between; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px; }
     .modal-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
@@ -1374,11 +1478,81 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .deliver-card-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .deliver-summary-tile {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .deliver-summary-tile.cost-tile {
+      background: #faf5ff;
+      border-color: #d8b4fe;
+    }
+    .deliver-tile-label { font-size: 11px; font-weight: 700; color: #64748b; }
+    .deliver-tile-val { font-size: 13px; font-weight: 800; color: #0f172a; word-break: break-word; }
+    .deliver-summary-tile.cost-tile .deliver-tile-label { color: #7e22ce; }
+    .deliver-summary-tile.cost-tile .deliver-tile-val { color: #581c87; font-size: 14px; font-weight: 900; }
+
   </style>
 </head>
 <body>
 
 <div class="app-container">
+  <!-- صفحة تسجيل الدخول الإجبارية -->
+  <div class="login-page" id="loginPage">
+    <div class="login-card">
+      <div class="login-brand-head">
+        <div class="login-logo-box">
+          <img id="loginLogoImg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f172a'/><path d='M36 10L20 34h12l-4 20 18-26H34l2-18z' fill='%2338bdf8'/></svg>" alt="شعار المركز">
+        </div>
+        <div class="login-title" id="loginAppTitle">مركز الدمشقي للصيانة</div>
+        <div class="login-sub">يرجى تسجيل الدخول للمتابعة</div>
+      </div>
+
+      <div class="user-select-grid" id="loginUserGrid"></div>
+
+      <div class="form-group">
+        <label>اسم الحساب (أو اختر من الأعلى)</label>
+        <input type="text" id="loginUsernameInput" placeholder="اكتب اسم المدير أو الموظف..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </div>
+
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <div class="login-pass-wrap">
+          <input type="text" id="loginPasswordInput" class="masked-secret-input" placeholder="أدخل كلمة المرور..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter') submitFullPageLogin()">
+          <button type="button" class="toggle-pass-btn" onclick="toggleSecretVisibility('loginPasswordInput', this)">👁️</button>
+        </div>
+      </div>
+
+      <div id="loginErrorMsg" style="display:none; color:var(--danger); font-size:12.5px; font-weight:800; text-align:center;"></div>
+
+      <button type="button" class="btn-primary" onclick="submitFullPageLogin()">🔓 تسجيل الدخول</button>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <button type="button" class="btn-edit" style="font-size:12px; padding:8px;" onclick="refreshAccountsFromCloudOnLogin()">🔄 تحديث الحسابات من السحابة</button>
+      </div>
+
+      <div class="login-default-hint" id="loginDefaultHintBox">
+        الحساب الافتراضي للمدير: الاسم <strong>المدير</strong> • كلمة المرور <strong>1234</strong><br>
+        (يمكن للمدير تغيير الاسم وكلمة المرور من الإعدادات)
+      </div>
+    </div>
+  </div>
+
   <div class="header">
     <div class="header-right">
       <button class="menu-btn" onclick="toggleSidebar()">☰</button>
@@ -1387,9 +1561,9 @@
       </div>
       <div class="title-stack">
         <div class="title" id="appTitleText">مركز الدمشقي للصيانة</div>
-        <div class="header-user-sub" onclick="openAuthModal(false)">
+        <div class="header-user-sub" onclick="logoutToLoginPage()">
           <span id="headerUserBadge">👑 المدير</span>
-          <span style="color:#94a3b8;">• تبديل</span>
+          <span style="color:#dc2626;">• خروج</span>
         </div>
       </div>
     </div>
@@ -1416,7 +1590,7 @@
   </div>
 
   <div class="top-search-box" id="topSearchContainer">
-    <input type="text" id="mainSearchInput" class="top-search-input" placeholder="ابحث بالاسم، رقم الوصل، أو الباركود..." oninput="handleQuickSearch()">
+    <input type="text" id="mainSearchInput" autocomplete="off" class="top-search-input" placeholder="ابحث بالاسم، رقم الوصل، أو الباركود..." oninput="handleQuickSearch()">
     <button class="top-scan-btn" onclick="startScan('mainSearchInput', handleQuickSearch)">
       <span>📷</span>
       <span>مسح</span>
@@ -1445,7 +1619,7 @@
         <div class="sidebar-user-name" id="sidebarUserName">👑 المدير</div>
         <div class="sidebar-user-role" id="sidebarUserRole">صلاحيات كاملة</div>
       </div>
-      <button type="button" class="btn-switch-user" onclick="toggleSidebar(); openAuthModal(false);">🔄 تبديل</button>
+      <button type="button" class="btn-switch-user" onclick="toggleSidebar(); logoutToLoginPage();">🚪 خروج</button>
     </div>
 
     <button class="sidebar-home-btn" onclick="goHome(); toggleSidebar();">
@@ -1552,7 +1726,7 @@
       <div class="user-select-grid" id="authUserGrid"></div>
       <div class="form-group">
         <label>رمز الدخول (PIN)</label>
-        <input type="password" inputmode="numeric" id="authPinInput" placeholder="أدخل الرمز (الافتراضي للمدير: 1234)" onkeydown="if(event.key==='Enter') submitAuthLogin()">
+        <input type="text" id="authPinInput" class="masked-secret-input" autocomplete="off" placeholder="أدخل الرمز (الافتراضي للمدير: 1234)" onkeydown="if(event.key==='Enter') submitAuthLogin()">
       </div>
       <div id="authErrorMsg" style="display:none; color:var(--danger); font-size:12.5px; font-weight:800;"></div>
       <button type="button" class="btn-primary" onclick="submitAuthLogin()">🔓 دخول</button>
@@ -1765,21 +1939,22 @@
       <div class="form-group">
         <label>الباركود</label>
         <div class="search-bar">
-          <input type="text" id="newBarcode" placeholder="اختياري" onchange="checkDuplicateBarcode(this.value)">
+          <input type="text" id="newBarcode" autocomplete="off" placeholder="اختياري" onchange="checkDuplicateBarcode(this.value)">
           <button class="scan-btn" onclick="startScan('newBarcode', () => checkDuplicateBarcode(document.getElementById('newBarcode').value))">📷 مسح</button>
         </div>
       </div>
 
-      <div class="form-group">
-        <label>اسم الزبون</label>
-        <input type="text" id="custName" placeholder="الاسم" autocomplete="off" oninput="handleCustomerNameInput(this.value)" onchange="checkExactDuplicateName(this.value)">
-        <div id="nameSuggestionsBox" class="name-suggestions-box"></div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>اسم الزبون</label>
+          <input type="text" id="custName" autocorrect="off" spellcheck="false" placeholder="الاسم" autocomplete="off" oninput="handleCustomerNameInput(this.value)" onchange="checkExactDuplicateName(this.value)">
+        </div>
+        <div class="form-group">
+          <label>رقم الهاتف</label>
+          <input type="tel" id="custPhone" autocomplete="off" placeholder="09xxxxxxxx">
+        </div>
       </div>
-
-      <div class="form-group">
-        <label>رقم الهاتف</label>
-        <input type="tel" id="custPhone" placeholder="09xxxxxxxx">
-      </div>
+      <div id="nameSuggestionsBox" class="name-suggestions-box"></div>
 
       <div class="form-group">
         <label>اختر الجهاز</label>
@@ -1871,16 +2046,15 @@
         <span class="settings-drawer-arrow">▼</span>
       </button>
       <div class="settings-drawer-body">
-        <div class="wa-field-row active-row" style="justify-content:space-between;">
-          <label for="requireLoginToggle" class="wa-static-label">🔒 طلب تسجيل الدخول عند فتح التطبيق</label>
-          <input type="checkbox" id="requireLoginToggle" style="width:20px; height:20px;" onchange="toggleRequireLogin(this.checked)">
-        </div>
-
         <div class="form-group">
-          <label>رمز PIN للمدير (الحالي أو الجديد)</label>
+          <label>اسم حساب المدير</label>
+          <input type="text" id="managerNameInput" autocomplete="off" placeholder="المدير">
+        </div>
+        <div class="form-group">
+          <label>كلمة مرور المدير (الحالية أو الجديدة)</label>
           <div class="search-bar">
-            <input type="text" inputmode="numeric" id="managerPinInput" placeholder="مثال: 1234">
-            <button type="button" class="btn-warning" style="width:auto; padding:0 14px;" onclick="updateManagerPin()">حفظ الرمز</button>
+            <input type="text" id="managerPinInput" class="masked-secret-input" autocomplete="off" placeholder="كلمة المرور">
+            <button type="button" class="btn-warning" style="width:auto; padding:0 14px;" onclick="updateManagerAccount()">حفظ التعديل</button>
           </div>
         </div>
 
@@ -2263,8 +2437,10 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
   } catch (e) { deletedDeviceKeys = []; }
 
   let currentUserId = safeGetStorage('dimashqi_current_user_id', 'manager_1');
-  let requireLoginOnOpen = safeGetStorage('dimashqi_require_login', 'false') === 'true';
+  let isAuthenticatedSession = false;
+  let requireLoginOnOpen = true;
   let selectedAuthUserId = currentUserId;
+  let lastSyncedRemoteUpdatedAt = 0;
 
   const PRESET_SUPABASE_URL = 'https://vbichianpxeayqrvddux.supabase.co';
   const PRESET_SUPABASE_KEY = 'sb_publishable_-KZeWiaD2P0C7BC9QuKgBg_JyV0ua62';
@@ -2416,27 +2592,152 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     showToast(`مرحباً ${target.name} 👋`);
   }
 
-  /* إدارة الموظفين من صفحة الإعدادات */
-  function toggleRequireLogin(checked) {
-    requireLoginOnOpen = !!checked;
-    safeSetStorage('dimashqi_require_login', requireLoginOnOpen ? 'true' : 'false');
-    pushToCloudIfConnected();
+  /* صفحة تسجيل الدخول الإجبارية */
+  function toggleSecretVisibility(inputId, btnEl) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    const isMasked = inp.classList.contains('masked-secret-input');
+    inp.classList.toggle('masked-secret-input', !isMasked);
+    if (btnEl) btnEl.innerText = isMasked ? '🙈' : '👁️';
   }
 
-  function updateManagerPin() {
-    if (!isManager()) return;
-    const input = document.getElementById('managerPinInput');
-    const newPin = (input.value || '').trim();
-    if (!newPin || newPin.length < 3) {
-      showFieldError(input, '⚠️ أدخل رمزاً من 3 أرقام على الأقل');
+  function showLoginPage() {
+    isAuthenticatedSession = false;
+    const lp = document.getElementById('loginPage');
+    if (!lp) return;
+    document.getElementById('loginErrorMsg').style.display = 'none';
+    document.getElementById('loginPasswordInput').value = '';
+    const appTitle = safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة');
+    const titleEl = document.getElementById('loginAppTitle');
+    if (titleEl) titleEl.innerText = appTitle;
+
+    const mgr = usersList.find(u => u.role === 'manager') || DEFAULT_USERS[0];
+    const hintBox = document.getElementById('loginDefaultHintBox');
+    if (hintBox) {
+      if (mgr.name === 'المدير' && mgr.pin === '1234') {
+        hintBox.style.display = 'block';
+      } else {
+        hintBox.style.display = 'none';
+      }
+    }
+
+    renderLoginUserGrid();
+    lp.classList.remove('hidden');
+  }
+
+  function hideLoginPage() {
+    isAuthenticatedSession = true;
+    const lp = document.getElementById('loginPage');
+    if (lp) lp.classList.add('hidden');
+  }
+
+  function logoutToLoginPage() {
+    showConfirm('هل تريد تسجيل الخروج والعودة لشاشة الدخول؟', '🚪', () => {
+      showLoginPage();
+    });
+  }
+
+  function renderLoginUserGrid() {
+    const grid = document.getElementById('loginUserGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const activeUsers = usersList.filter(u => u.active !== false);
+    if (!activeUsers.some(u => u.id === selectedAuthUserId) && activeUsers.length > 0) {
+      selectedAuthUserId = activeUsers[0].id;
+    }
+
+    activeUsers.forEach(u => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isMgr = u.role === 'manager';
+      btn.className = `user-pick-btn ${isMgr ? 'manager-pick' : ''} ${selectedAuthUserId === u.id ? 'selected' : ''}`;
+      btn.innerHTML = `
+        <span style="font-size:18px;">${isMgr ? '👑' : '🔧'}</span>
+        <span style="font-size:13px; font-weight:900; color:#0f172a;">${u.name}</span>
+        <span style="font-size:11px; font-weight:700; color:#64748b;">${isMgr ? 'المدير' : (u.title || 'موظف')}</span>
+      `;
+      btn.onclick = () => {
+        selectedAuthUserId = u.id;
+        document.getElementById('loginUsernameInput').value = u.name;
+        renderLoginUserGrid();
+        document.getElementById('loginPasswordInput').focus();
+      };
+      grid.appendChild(btn);
+    });
+
+    const curSel = activeUsers.find(u => u.id === selectedAuthUserId);
+    const unameInput = document.getElementById('loginUsernameInput');
+    if (unameInput && curSel && !unameInput.value.trim()) {
+      unameInput.value = curSel.name;
+    }
+  }
+
+  function submitFullPageLogin() {
+    const uname = (document.getElementById('loginUsernameInput').value || '').trim();
+    const passVal = (document.getElementById('loginPasswordInput').value || '').trim();
+    const errEl = document.getElementById('loginErrorMsg');
+
+    const normUname = normalizeSearchText(uname);
+    let target = usersList.find(u => u.active !== false && (normalizeSearchText(u.name) === normUname || (u.role === 'manager' && normUname === 'admin')));
+    if (!target && !uname) {
+      target = usersList.find(u => u.id === selectedAuthUserId && u.active !== false);
+    }
+
+    if (!target) {
+      errEl.innerText = '❌ اسم الحساب غير موجود أو معطّل';
+      errEl.style.display = 'block';
       return;
     }
-    clearFieldError(input);
+    if (String(target.pin || '') !== passVal) {
+      errEl.innerText = '❌ كلمة المرور غير صحيحة';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    currentUserId = target.id;
+    safeSetStorage('dimashqi_current_user_id', currentUserId);
+    hideLoginPage();
+    applyUserPermissionsUI();
+    goHome();
+    showToast(`مرحباً ${target.name} 👋`);
+  }
+
+  async function refreshAccountsFromCloudOnLogin() {
+    if (!isCloudConfigured()) {
+      showToast('⚠️ السحابة غير مفعّلة');
+      return;
+    }
+    lastSyncedRemoteUpdatedAt = 0;
+    await syncWithCloudNow(true);
+    renderLoginUserGrid();
+  }
+
+  /* إدارة الموظفين من صفحة الإعدادات */
+  function updateManagerAccount() {
+    if (!isManager()) return;
+    const nameEl = document.getElementById('managerNameInput');
+    const pinEl = document.getElementById('managerPinInput');
+    const newName = (nameEl.value || '').trim();
+    const newPin = (pinEl.value || '').trim();
+
+    if (!newName) {
+      showFieldError(nameEl, '⚠️ اكتب اسم حساب المدير');
+      return;
+    }
+    clearFieldError(nameEl);
+    if (!newPin || newPin.length < 3) {
+      showFieldError(pinEl, '⚠️ أدخل كلمة مرور من 3 أحرف/أرقام على الأقل');
+      return;
+    }
+    clearFieldError(pinEl);
+
     const mgr = usersList.find(u => u.role === 'manager');
     if (mgr) {
+      mgr.name = newName;
       mgr.pin = newPin;
       saveUsersState();
-      showToast('✅ تم تحديث رمز المدير');
+      applyUserPermissionsUI();
+      showToast('✅ تم تحديث حساب وكلمة مرور المدير');
     }
   }
 
@@ -2507,10 +2808,10 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
 
   function renderStaffListUI() {
     const container = document.getElementById('staffListContainer');
-    const toggle = document.getElementById('requireLoginToggle');
+    const mgrName = document.getElementById('managerNameInput');
     const mgrPin = document.getElementById('managerPinInput');
-    if (toggle) toggle.checked = requireLoginOnOpen;
     const mgr = usersList.find(u => u.role === 'manager');
+    if (mgrName && mgr) mgrName.value = mgr.name || 'المدير';
     if (mgrPin && mgr) mgrPin.value = mgr.pin || '1234';
 
     if (!container) return;
@@ -2795,6 +3096,14 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       deletedDeviceKeys = Array.from(mergedDeletedSet);
       safeSetStorage('dimashqi_deleted_keys', JSON.stringify(deletedDeviceKeys));
 
+      const remoteUpdatedAt = Number(remote.updatedAt || 0);
+      if (!manual && remoteUpdatedAt > 0 && remoteUpdatedAt === lastSyncedRemoteUpdatedAt) {
+        updateCloudStatusUI('online');
+        isSyncingNow = false;
+        return;
+      }
+      lastSyncedRemoteUpdatedAt = remoteUpdatedAt;
+
       const remoteDevices = Array.isArray(remote.devices) ? remote.devices : [];
       const mergedDevices = mergeDeviceArrays(devices, remoteDevices, mergedDeletedSet);
 
@@ -2805,8 +3114,8 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       if (Array.isArray(remote.users) && remote.users.length > 0) {
         usersList = remote.users;
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
-        if (document.getElementById('authModal').classList.contains('open')) {
-          renderAuthUserGrid();
+        if (!document.getElementById('loginPage').classList.contains('hidden')) {
+          renderLoginUserGrid();
         }
       }
       if (typeof remote.requireLoginOnOpen === 'boolean') {
@@ -2883,9 +3192,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       syncWithCloudNow(false);
     }
 
-    if (requireLoginOnOpen) {
-      openAuthModal(true);
-    }
+    showLoginPage();
 
     document.addEventListener('input', (e) => {
       if (e.target && e.target.classList && e.target.classList.contains('field-error')) {
@@ -4918,12 +5225,29 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       card.innerHTML = `
         ${buildCollapsedHeader(d, theme.statusClass, theme.badgeText)}
         <div class="card-body-content">
-          ${buildCleanInfoTable(d, idx, isReadyState)}
-
-          <div class="section-block block-device">
-            <span class="section-block-title">نوع الجهاز:</span>
-            <span class="section-block-text">${d.deviceType || 'غير محدد'}</span>
+          <div class="deliver-card-summary">
+            <div class="deliver-summary-tile">
+              <span class="deliver-tile-label">تاريخ الاستلام</span>
+              <span class="deliver-tile-val date-text">${d.dateIn || '-'}</span>
+            </div>
+            <div class="deliver-summary-tile cost-tile">
+              <span class="deliver-tile-label">التكلفة النهائية</span>
+              <span class="deliver-tile-val">${d.cost || 'غير محددة'}</span>
+            </div>
+            ${d.dateClosed ? `
+            <div class="deliver-summary-tile">
+              <span class="deliver-tile-label">انتهاء الصيانة</span>
+              <span class="deliver-tile-val date-text">${d.dateClosed}</span>
+            </div>` : ''}
+            ${d.barcode ? `
+            <div class="deliver-summary-tile">
+              <span class="deliver-tile-label">الباركود</span>
+              <span class="deliver-tile-val" style="direction:ltr; text-align:right;">${d.barcode}</span>
+            </div>` : ''}
           </div>
+
+          ${buildStaffAuditHtml(d)}
+          ${buildPhoneWaRow(d, idx, isReadyState)}
 
           <div class="section-block block-issue">
             <span class="section-block-title">العطل:</span>
@@ -4931,20 +5255,15 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
           </div>
 
           <div class="section-block block-work">
-            <span class="section-block-title">القطع المستبدلة / تقرير الصيانة:</span>
+            <span class="section-block-title">القطع المستبدلة / الصيانة:</span>
             <span class="section-block-text">${d.workDone || 'لم يُدوّن بعد'}</span>
-          </div>
-
-          <div class="section-block block-cost">
-            <span class="section-block-title">التكلفة النهائية:</span>
-            <span class="section-block-text">${d.cost || 'غير محددة'}</span>
           </div>
 
           ${getDeviceHistoryHtml(d)}
           
           <div class="actions-row">
-            <button class="btn-share" onclick="shareDeviceReport(${idx}, ${isReadyState})">مشاركة التقرير</button>
-            <button class="btn-success" onclick="askConfirmDelivery(${idx})">تسليم الجهاز</button>
+            <button class="btn-share" onclick="shareDeviceReport(${idx}, ${isReadyState})">📤 مشاركة</button>
+            <button class="btn-success" onclick="askConfirmDelivery(${idx})">✅ تسليم الجهاز</button>
           </div>
         </div>
       `;
