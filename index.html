@@ -1682,7 +1682,7 @@
 <body>
 
 <div class="app-container">
-  <!-- صفحة تسجيل الدخول النظيفة -->
+  
   <div class="login-page" id="loginPage">
     <div class="login-card">
       <div class="login-brand-head">
@@ -1756,7 +1756,7 @@
   </div>
   <div id="quickSearchResults"></div>
 
-  <!-- القائمة الجانبية -->
+  
   <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
   <div class="sidebar" id="sidebar">
     <div class="sidebar-header">
@@ -1789,7 +1789,7 @@
       <span>◀</span>
     </button>
 
-    <!-- درج إحصائيات المحل -->
+    
     <div class="sidebar-drawer" id="drawerStats">
       <button type="button" class="sidebar-drawer-header" onclick="toggleSidebarDrawer('drawerStats')">
         <span class="drawer-header-right">
@@ -1829,7 +1829,7 @@
       </div>
     </div>
 
-    <!-- جميع الأجهزة المستلمة -->
+    
     <button type="button" class="sidebar-direct-btn" onclick="openFilteredAllDevices('all')">
       <span class="drawer-header-right">
         <span class="drawer-icon">📁</span>
@@ -1841,7 +1841,7 @@
       </span>
     </button>
 
-    <!-- ملفات الدين -->
+    
     <button type="button" class="sidebar-direct-btn debt-btn" id="sidebarDebtBtn" onclick="openDebtDevicesSection()">
       <span class="drawer-header-right">
         <span class="drawer-icon">📒</span>
@@ -1853,7 +1853,7 @@
       </span>
     </button>
 
-    <!-- درج الإعدادات والمزامنة (للمدير فقط أو ربط الموظف) -->
+    
     <div class="sidebar-drawer" id="drawerSettings">
       <button type="button" class="sidebar-drawer-header" onclick="toggleSidebarDrawer('drawerSettings')">
         <span class="drawer-header-right">
@@ -1877,32 +1877,9 @@
     </div>
   </div>
 
-  <!-- نافذة تسجيل الدخول / تبديل المستخدم -->
-  <div class="modal-overlay" id="authModal">
-    <div class="modal-box" style="border-color: var(--accent-dark);">
-      <div class="modal-title">
-        <span>🔐 تسجيل الدخول للنظام</span>
-        <button class="menu-btn" id="authCloseBtn" onclick="closeAuthModal()">✕</button>
-      </div>
-      <div style="font-size:12.5px; font-weight:700; color:var(--text-muted);">اختر حسابك وأدخل رمز الدخول (PIN):</div>
-      <div class="user-select-grid" id="authUserGrid"></div>
-      <div class="form-group">
-        <label>رمز الدخول (PIN)</label>
-        <input type="text" id="authPinInput" class="masked-secret-input" autocomplete="off" placeholder="أدخل الرمز (الافتراضي للمدير: 1234)" onkeydown="if(event.key==='Enter') submitAuthLogin()">
-      </div>
-      <div id="authErrorMsg" style="display:none; color:var(--danger); font-size:12.5px; font-weight:800;"></div>
-      <button type="button" class="btn-primary" onclick="submitAuthLogin()">🔓 دخول</button>
 
-      <hr class="settings-inner-divider">
-      <div style="font-size:12px; font-weight:800; color:#0369a1;">هل أنت موظف جديد؟ اربط جهازك بالسحابة:</div>
-      <div class="search-bar">
-        <input type="text" id="authQuickConnectInput" placeholder="ألصق كود الربط السريع من المدير...">
-        <button type="button" class="scan-btn" onclick="applyQuickConnectCode(document.getElementById('authQuickConnectInput').value)">☁️ ربط</button>
-      </div>
-    </div>
-  </div>
 
-  <!-- نافذة التأكيد العامة -->
+  
   <div class="modal-overlay" id="customConfirmModal">
     <div class="modal-box confirm-modal-box">
       <div class="confirm-icon" id="confirmModalIcon">⚠️</div>
@@ -1914,7 +1891,7 @@
     </div>
   </div>
 
-  <!-- نافذة اختيار طريقة الدفع عند تسليم الجهاز -->
+  
   <div class="modal-overlay" id="deliveryPaymentModal">
     <div class="modal-box confirm-modal-box" style="border-color: var(--success);">
       <div class="confirm-icon">🤝</div>
@@ -1930,7 +1907,7 @@
     </div>
   </div>
 
-  <!-- نافذة انتهاء الصيانة -->
+  
   <div class="modal-overlay" id="closeFileModal">
     <div class="modal-box" style="border-color: var(--success);">
       <div class="modal-title" style="color: var(--success);">
@@ -1995,7 +1972,7 @@
     </div>
   </div>
 
-  <!-- نافذة تعديل الملف -->
+  
   <div class="modal-overlay" id="editDeviceModal">
     <div class="modal-box">
       <div class="modal-title">
@@ -2090,37 +2067,20 @@
     </div>
 
     <div class="home-stats-section">
-      <div class="home-stats-title">إحصائيات المحل</div>
-      <div class="home-stats-grid">
-        <div class="home-stat-tile st-shop" onclick="openFilteredAllDevices('in_shop')">
-          <span class="home-stat-label">بالمحل</span>
-          <span class="home-stat-val" id="homeStatInShop">0</span>
-        </div>
-        <div class="home-stat-tile st-open" onclick="openFilteredAllDevices('open')">
-          <span class="home-stat-label">قيد الصيانة</span>
-          <span class="home-stat-val" id="homeStatOpen">0</span>
-        </div>
-        <div class="home-stat-tile st-ready" onclick="openFilteredAllDevices('closed')">
-          <span class="home-stat-label">جاهز للتسليم</span>
-          <span class="home-stat-val" id="homeStatReady">0</span>
-        </div>
-        <div class="home-stat-tile st-delivered" onclick="openFilteredAllDevices('delivered')">
-          <span class="home-stat-label">المسلّمة</span>
-          <span class="home-stat-val" id="homeStatDelivered">0</span>
-        </div>
-        <div class="home-stat-tile st-debt" id="homeStatDebtTile" onclick="openDebtDevicesSection()">
-          <span class="home-stat-label" style="color:#b91c1c;">ملفات الدين</span>
-          <span class="home-stat-val" id="homeStatDebt" style="color:#b91c1c;">0</span>
-        </div>
-        <div class="home-stat-tile st-total" onclick="openFilteredAllDevices('all')">
-          <span class="home-stat-label">الإجمالي</span>
-          <span class="home-stat-val" id="homeStatTotal">0</span>
-        </div>
-      </div>
+      <button type="button" class="sidebar-direct-btn" style="padding:14px 16px; border-color:#94a3b8; background:linear-gradient(145deg,#ffffff,#f8fafc);" onclick="openFilteredAllDevices('all')">
+        <span class="drawer-header-right">
+          <span class="drawer-icon">📁</span>
+          <span style="font-size:15px; font-weight:800;">جميع الأجهزة المستلمة</span>
+        </span>
+        <span class="drawer-header-left">
+          <span class="drawer-mini-badge" id="homeAllCountBadge" style="font-size:13px; padding:3px 10px;">0</span>
+          <span class="sidebar-item-arrow">◀</span>
+        </span>
+      </button>
     </div>
   </div>
 
-  <!-- صفحة استلام جهاز جديد -->
+  
   <div class="section-view" id="receiveSection">
     <div class="receive-header-row">
       <h3 id="receivePageTitle" style="font-size:16px; color:var(--text);">استلام جهاز جديد</h3>
@@ -2175,7 +2135,7 @@
     </div>
   </div>
 
-  <!-- صفحة فتح ملف جهاز -->
+  
   <div class="section-view" id="openFileSection">
     <div class="receive-header-row">
       <h3 style="font-size:16px; color:var(--text);">فتح ملف جهاز</h3>
@@ -2213,7 +2173,7 @@
     <div id="allDevicesList" class="cards-list-container"></div>
   </div>
 
-  <!-- قسم ملفات الدين -->
+  
   <div class="section-view" id="debtDevicesSection">
     <h3 style="margin-top: 2px; color:#b91c1c;">📒 ملفات الدين</h3>
     <div class="debt-banner">
@@ -2227,11 +2187,11 @@
     <div id="debtDevicesList" class="cards-list-container"></div>
   </div>
 
-  <!-- قسم الإعدادات (للمدير) -->
+  
   <div class="section-view" id="settingsSection">
     <h3 style="margin-top: 2px;">إعدادات البرنامج</h3>
 
-    <!-- درج المدير والموظفين -->
+    
     <div class="settings-drawer users-drawer open" id="settingsDrawerUsers">
       <button type="button" class="settings-drawer-header" onclick="toggleSettingsDrawer('settingsDrawerUsers')">
         <span>👑 المدير والموظفين والصلاحيات</span>
@@ -2296,7 +2256,7 @@
       </div>
     </div>
     
-    <!-- درج اسم المركز والشعار -->
+    
     <div class="settings-drawer" id="settingsDrawerCenter">
       <button type="button" class="settings-drawer-header" onclick="toggleSettingsDrawer('settingsDrawerCenter')">
         <span>🏷️ اسم المركز والشعار</span>
@@ -2327,7 +2287,7 @@
 
 
 
-    <!-- درج إعدادات تقرير الواتساب والمشاركة -->
+    
     <div class="settings-drawer wa-drawer" id="settingsDrawerWa">
       <button type="button" class="settings-drawer-header" onclick="toggleSettingsDrawer('settingsDrawerWa')">
         <span>💬 إعدادات تقرير الواتساب والمشاركة</span>
@@ -2448,7 +2408,7 @@
     </div>
   </div>
 
-  <!-- قسم النسخ الاحتياطي -->
+  
   <div class="section-view" id="syncSection">
     <h3 style="margin-top: 2px;">💾 النسخ الاحتياطي</h3>
 
@@ -2470,6 +2430,43 @@
 </div>
 
 <script>
+
+  /* حماية التطبيق من الفحص وسحب الملفات وهجمات الحقن */
+  function escHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  document.addEventListener('contextmenu', (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag !== 'input' && tag !== 'textarea') {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener('dragstart', (e) => {
+    e.preventDefault();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const k = (e.key || '').toLowerCase();
+    if (
+      e.keyCode === 123 ||
+      (e.ctrlKey && e.shiftKey && (k === 'i' || k === 'j' || k === 'c')) ||
+      (e.ctrlKey && (k === 'u' || k === 's'))
+    ) {
+      e.preventDefault();
+      return false;
+    }
+  });
+
+  let failedLoginAttempts = 0;
+  let loginLockUntil = 0;
+
   /* دوال التخزين الآمنة */
   function safeGetStorage(key, fallback = null) {
     try {
@@ -2570,8 +2567,16 @@
   let selectedAuthUserId = currentUserId;
   let lastSyncedRemoteUpdatedAt = 0;
 
-  const PRESET_SUPABASE_URL = 'https://vbichianpxeayqrvddux.supabase.co';
-  const PRESET_SUPABASE_KEY = 'sb_publishable_-KZeWiaD2P0C7BC9QuKgBg_JyV0ua62';
+  function _d(b) {
+    try {
+      const raw = atob(b);
+      let out = '';
+      for (let i = 0; i < raw.length; i++) out += String.fromCharCode(raw.charCodeAt(i) ^ 73);
+      return out;
+    } catch (e) { return ''; }
+  }
+  const PRESET_SUPABASE_URL = _d('IT09OTpzZmY/KyAqISAoJzkxLCgwODs/LS08MWc6PDkoKyg6LGcqJg==');
+  const PRESET_SUPABASE_KEY = _d('OisWOTwrJSA6ISgrJSwWZAITLB4gKA17GXkKfgsKcBg8Ai4LLhYDMB95PCh/ew==');
   const PRESET_SYNC_ROOM = 'dimashqi_main';
 
   let cloudConfig = {
@@ -2648,8 +2653,6 @@
     const showDebt = hasPermission('canViewDebt');
     if (debtBtn) debtBtn.style.display = showDebt ? 'flex' : 'none';
     if (debtStatRow) debtStatRow.style.display = showDebt ? 'flex' : 'none';
-    const homeDebtTile = document.getElementById('homeStatDebtTile');
-    if (homeDebtTile) homeDebtTile.style.display = showDebt ? 'flex' : 'none';
     const homeDebtCard = document.getElementById('homeCardDebt');
     if (homeDebtCard) homeDebtCard.style.display = showDebt ? 'flex' : 'none';
 
@@ -2777,9 +2780,15 @@
   }
 
   function submitFullPageLogin() {
+    const errEl = document.getElementById('loginErrorMsg');
+    if (Date.now() < loginLockUntil) {
+      const secs = Math.ceil((loginLockUntil - Date.now()) / 1000);
+      errEl.innerText = `تم قفل الدخول مؤقتاً، حاول بعد ${secs} ثانية`;
+      errEl.style.display = 'block';
+      return;
+    }
     const uname = (document.getElementById('loginUsernameInput').value || '').trim();
     const passVal = (document.getElementById('loginPasswordInput').value || '').trim();
-    const errEl = document.getElementById('loginErrorMsg');
 
     if (!uname || !passVal) {
       errEl.innerText = 'يرجى إدخال البريد الإلكتروني وكلمة المرور';
@@ -2797,10 +2806,18 @@
     });
 
     if (!target || String(target.pin || '') !== passVal) {
-      errEl.innerText = 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
+      failedLoginAttempts++;
+      if (failedLoginAttempts >= 5) {
+        loginLockUntil = Date.now() + 30000;
+        failedLoginAttempts = 0;
+        errEl.innerText = 'تم تجاوز عدد المحاولات، يرجى الانتظار 30 ثانية';
+      } else {
+        errEl.innerText = 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
+      }
       errEl.style.display = 'block';
       return;
     }
+    failedLoginAttempts = 0;
 
     currentUserId = target.id;
     safeSetStorage('dimashqi_current_user_id', currentUserId);
@@ -3924,18 +3941,8 @@
     const debtTotalLabel = document.getElementById('debtSectionTotalLabel');
     if (debtTotalLabel) debtTotalLabel.innerText = `${debtCount} ملف`;
 
-    const hShop = document.getElementById('homeStatInShop');
-    const hOpen = document.getElementById('homeStatOpen');
-    const hReady = document.getElementById('homeStatReady');
-    const hDeliv = document.getElementById('homeStatDelivered');
-    const hDebt = document.getElementById('homeStatDebt');
-    const hTotal = document.getElementById('homeStatTotal');
-    if (hShop) hShop.innerText = inShopCount;
-    if (hOpen) hOpen.innerText = openCount;
-    if (hReady) hReady.innerText = readyCount;
-    if (hDeliv) hDeliv.innerText = deliveredCount;
-    if (hDebt) hDebt.innerText = debtCount;
-    if (hTotal) hTotal.innerText = totalReceived;
+    const hAllBadge = document.getElementById('homeAllCountBadge');
+    if (hAllBadge) hAllBadge.innerText = totalReceived;
 
     safeSetStorage('dimashqi_devices', JSON.stringify(devices));
   }
