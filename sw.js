@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dimashqi-pwa-v20';
+const CACHE_NAME = 'dimashqi-pwa-v21';
 const ASSETS = [
   './',
   './index.html',

@@ -2147,6 +2147,16 @@
       </div>
     </div>
 
+        <button type="button" class="sidebar-direct-btn" onclick="copyPublicWorkshopLink()">
+      <span class="drawer-header-right"><span class="drawer-icon">🔗</span><span>نسخ رابط الورشة العام</span></span>
+      <span class="sidebar-item-arrow">📋</span>
+    </button>
+
+    <button type="button" class="sidebar-direct-btn" onclick="openAboutModal(); toggleSidebar();">
+      <span class="drawer-header-right"><span class="drawer-icon">ℹ️</span><span>حول التطبيق</span></span>
+      <span style="font-size:11px; font-weight:800; color:#64748b;">v0.1.0</span>
+    </button>
+
     <div class="sidebar-group-label" id="sidebarAdminGroupLabel">الإدارة والضبط</div>
     <button type="button" class="sidebar-direct-btn" id="sidebarAdminBtn" style="border-color:#d8b4fe;" onclick="openSection('adminSection'); toggleSidebar();">
       <span class="drawer-header-right"><span class="drawer-icon">🛡️</span><span>إعدادات الإدارة</span></span>
@@ -2167,7 +2177,30 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="customConfirmModal">
+    <div class="modal-overlay" id="aboutModal">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>ℹ️ حول التطبيق</span>
+        <button class="menu-btn" onclick="closeAboutModal()">✕</button>
+      </div>
+      <div style="text-align:center; padding:6px 0;">
+        <div style="font-size:17px; font-weight:900; color:var(--accent-dark);">مركز الدمشقي للصيانة</div>
+        <div style="font-size:12.5px; font-weight:800; color:#64748b; margin-top:2px;">الإصدار v0.1.0</div>
+      </div>
+      <div class="delivery-summary-box" style="font-size:12.5px; line-height:1.8;">
+        <strong>أبرز الميزات:</strong><br>
+        • استلام الأجهزة والمرتجعات مع مسح الباركود السريع.<br>
+        • متابعة مراحل الصيانة (فحص التكلفة، قيد الصيانة، جاهز للتسليم).<br>
+        • إدارة التسليم (كاش / دين) مع تنبيه الديون السابقة للفنيين.<br>
+        • حسابات المدير والموظفين بصلاحيات مخصصة عبر Supabase Auth.<br>
+        • مزامنة سحابية فورية مع دعم العمل بدون إنترنت (Offline) ونسخ احتياطي يومي.<br>
+        • رابط عام لتتبع الزبائن بالرمز العشوائي وعرض منتجات الورشة.
+      </div>
+      <button type="button" class="btn-primary" onclick="closeAboutModal()">إغلاق</button>
+    </div>
+  </div>
+
+<div class="modal-overlay" id="customConfirmModal">
     <div class="modal-box confirm-modal-box">
       <div class="confirm-icon" id="confirmModalIcon">⚠️</div>
       <div class="confirm-msg" id="confirmModalMsg">هل أنت متأكد من اتمام هذه العملية؟</div>
@@ -2637,6 +2670,53 @@
           <input type="text" id="searchAuditInput" autocomplete="off" placeholder="ابحث باسم الموظف أو رقم الوصل..." oninput="renderAuditLogs()">
         </div>
         <div id="auditLogsList" style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+        <div class="settings-drawer" id="adminDrawerPublicPage">
+      <button type="button" class="settings-drawer-header" onclick="toggleSettingsDrawer('adminDrawerPublicPage'); loadPublicShowcaseAdminUI();">
+        <span>🌐 صفحة الورشة والدعاية والصور</span>
+        <span class="settings-drawer-arrow">▼</span>
+      </button>
+      <div class="settings-drawer-body">
+        <div class="form-group">
+          <label>نبذة دعائية للورشة (تظهر في الرابط العام)</label>
+          <textarea id="pubBioInput" placeholder="صيانة جميع أنواع الانفرترات والشواحن والبطاريات..."></textarea>
+        </div>
+        <div class="actions-row">
+          <div class="form-group">
+            <label>رقم التواصل 1</label>
+            <input type="tel" id="pubPhone1Input" autocomplete="off" placeholder="09xxxxxxxx">
+          </div>
+          <div class="form-group">
+            <label>رقم التواصل 2</label>
+            <input type="tel" id="pubPhone2Input" autocomplete="off" placeholder="09xxxxxxxx">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>رابط صفحة فيسبوك</label>
+          <input type="url" id="pubFbInput" style="direction:ltr; text-align:left;" autocomplete="off" placeholder="https://facebook.com/...">
+        </div>
+        <div class="form-group">
+          <label>رابط حساب إنستغرام</label>
+          <input type="url" id="pubIgInput" style="direction:ltr; text-align:left;" autocomplete="off" placeholder="https://instagram.com/...">
+        </div>
+        <div class="form-group">
+          <label>رابط مجموعة الواتساب</label>
+          <input type="url" id="pubWaGroupInput" style="direction:ltr; text-align:left;" autocomplete="off" placeholder="https://chat.whatsapp.com/...">
+        </div>
+        <button type="button" class="btn-success" onclick="savePublicShowcaseInfo()">💾 حفظ بيانات الدعاية والتواصل</button>
+
+        <hr class="settings-inner-divider">
+        <div style="font-size:13px; font-weight:900; color:var(--accent-dark);">📸 معرض صور الأجهزة والمنتجات (مساحة 1GB)</div>
+        <div class="form-group">
+          <label>وصف أو سعر المنتج (اختياري)</label>
+          <input type="text" id="pubGalleryCaptionInput" autocomplete="off" placeholder="مثال: انفرتر 5KW متوفر لدينا...">
+        </div>
+        <input type="file" id="pubGalleryFileInput" accept="image/*" style="display:none;" onchange="handlePublicGalleryUpload(event)">
+        <button type="button" class="btn-primary" id="pubUploadBtn" onclick="document.getElementById('pubGalleryFileInput').click()">⬆️ إضافة صورة للمعرض</button>
+
+        <div id="pubGalleryAdminList" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;"></div>
       </div>
     </div>
 
@@ -4950,6 +5030,194 @@
       try { html5QrCode.clear(); } catch (e) {}
       html5QrCode = null;
     }
+  }
+
+
+  /* =========================================================
+     10. رابط الورشة العام، حول التطبيق، ومعرض الصور (Supabase Storage)
+     ========================================================= */
+  let publicShowcaseData = { bio: '', phone1: '', phone2: '', facebook: '', instagram: '', waGroup: '', gallery: [] };
+
+  function getPublicWorkshopUrl() {
+    if (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin.startsWith('http')) {
+      return window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'track.html';
+    }
+    return 'https://shashaabed0-rgb.github.io/my-workshop/track.html';
+  }
+
+  async function copyPublicWorkshopLink() {
+    const url = getPublicWorkshopUrl();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        showToast('🔗 تم نسخ رابط الورشة العام');
+        return;
+      }
+    } catch (e) {}
+    const ta = document.createElement('textarea');
+    ta.value = url; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    showToast('🔗 تم نسخ رابط الورشة العام');
+  }
+
+  function openAboutModal() { document.getElementById('aboutModal').classList.add('open'); }
+  function closeAboutModal() { document.getElementById('aboutModal').classList.remove('open'); }
+
+  async function loadPublicShowcaseAdminUI() {
+    if (!isManager()) return;
+    try {
+      await refreshAuthTokenIfNeeded();
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/dimashqi_sync?room_id=eq.dimashqi_public_showcase&select=data`, {
+        headers: getSupabaseHeaders()
+      });
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
+          publicShowcaseData = Object.assign({ bio: '', phone1: '', phone2: '', facebook: '', instagram: '', waGroup: '', gallery: [] }, rows[0].data);
+        }
+      }
+    } catch (e) {}
+
+    document.getElementById('pubBioInput').value = publicShowcaseData.bio || '';
+    document.getElementById('pubPhone1Input').value = publicShowcaseData.phone1 || '';
+    document.getElementById('pubPhone2Input').value = publicShowcaseData.phone2 || '';
+    document.getElementById('pubFbInput').value = publicShowcaseData.facebook || '';
+    document.getElementById('pubIgInput').value = publicShowcaseData.instagram || '';
+    document.getElementById('pubWaGroupInput').value = publicShowcaseData.waGroup || '';
+    renderPublicGalleryAdminList();
+  }
+
+  async function persistPublicShowcaseToCloud() {
+    await refreshAuthTokenIfNeeded();
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+      method: 'POST',
+      headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+      body: JSON.stringify({ room_id: 'dimashqi_public_showcase', data: publicShowcaseData, updated_at: Date.now() })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+  }
+
+  async function savePublicShowcaseInfo() {
+    if (!isManager()) return;
+    publicShowcaseData.bio = document.getElementById('pubBioInput').value.trim();
+    publicShowcaseData.phone1 = document.getElementById('pubPhone1Input').value.trim();
+    publicShowcaseData.phone2 = document.getElementById('pubPhone2Input').value.trim();
+    publicShowcaseData.facebook = document.getElementById('pubFbInput').value.trim();
+    publicShowcaseData.instagram = document.getElementById('pubIgInput').value.trim();
+    publicShowcaseData.waGroup = document.getElementById('pubWaGroupInput').value.trim();
+    try {
+      await persistPublicShowcaseToCloud();
+      showToast('✅ تم حفظ بيانات الدعاية والتواصل');
+    } catch (e) {
+      showToast('⚠️ تعذر الحفظ، تأكد من الإنترنت');
+    }
+  }
+
+  function compressImageToBlob(file, maxDim = 1100, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          c.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Blob failed')), 'image/jpeg', quality);
+        };
+        img.onerror = reject;
+        img.src = ev.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handlePublicGalleryUpload(event) {
+    if (!isManager()) return;
+    const file = event.target.files[0];
+    if (!file) return;
+    const btn = document.getElementById('pubUploadBtn');
+    const captionEl = document.getElementById('pubGalleryCaptionInput');
+    const caption = captionEl ? captionEl.value.trim() : '';
+    if (btn) btn.innerText = '⏳ جاري رفع الصورة...';
+    try {
+      await refreshAuthTokenIfNeeded();
+      const blob = await compressImageToBlob(file);
+      const fileName = `img_${Date.now()}_${Math.floor(Math.random() * 1000)}.jpg`;
+      const upRes = await fetch(`${SUPABASE_URL}/storage/v1/object/workshop-gallery/${fileName}`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': 'Bearer ' + (authSession ? authSession.access_token : SUPABASE_ANON_KEY),
+          'Content-Type': 'image/jpeg'
+        },
+        body: blob
+      });
+      if (!upRes.ok) throw new Error('Upload failed ' + upRes.status);
+      const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/workshop-gallery/${fileName}`;
+      if (!Array.isArray(publicShowcaseData.gallery)) publicShowcaseData.gallery = [];
+      publicShowcaseData.gallery.unshift({ path: fileName, url: publicUrl, caption });
+      await persistPublicShowcaseToCloud();
+      if (captionEl) captionEl.value = '';
+      renderPublicGalleryAdminList();
+      showToast('✅ تم رفع الصورة للمعرض');
+    } catch (e) {
+      showToast('❌ تعذر الرفع (تأكد من تنفيذ ملف SQL للمخزن)');
+    } finally {
+      event.target.value = '';
+      if (btn) btn.innerText = '⬆️ إضافة صورة للمعرض';
+    }
+  }
+
+  function renderPublicGalleryAdminList() {
+    const container = document.getElementById('pubGalleryAdminList');
+    if (!container) return;
+    const list = Array.isArray(publicShowcaseData.gallery) ? publicShowcaseData.gallery : [];
+    if (list.length === 0) {
+      container.innerHTML = '<div style="grid-column:1/-1; text-align:center; font-size:12px; color:#64748b; padding:8px;">لا توجد صور مضافة بعد.</div>';
+      return;
+    }
+    container.innerHTML = '';
+    list.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.style.cssText = 'border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#f8fafc; display:flex; flex-direction:column;';
+      const imgEl = document.createElement('img');
+      imgEl.src = item.url;
+      imgEl.style.cssText = 'width:100%; height:110px; object-fit:cover;';
+      const foot = document.createElement('div');
+      foot.style.cssText = 'padding:6px; display:flex; flex-direction:column; gap:4px;';
+      if (item.caption) {
+        const cap = document.createElement('div');
+        cap.style.cssText = 'font-size:11.5px; font-weight:800; color:#0f172a;';
+        cap.innerText = item.caption;
+        foot.appendChild(cap);
+      }
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button'; delBtn.className = 'btn-mini-del'; delBtn.style.cssText = 'padding:5px; font-size:11.5px; width:100%;';
+      delBtn.innerText = '🗑️ حذف';
+      delBtn.addEventListener('click', async () => {
+        try {
+          await refreshAuthTokenIfNeeded();
+          await fetch(`${SUPABASE_URL}/storage/v1/object/workshop-gallery/${encodeURIComponent(item.path)}`, {
+            method: 'DELETE',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': 'Bearer ' + (authSession ? authSession.access_token : SUPABASE_ANON_KEY)
+            }
+          });
+          publicShowcaseData.gallery.splice(idx, 1);
+          await persistPublicShowcaseToCloud();
+          renderPublicGalleryAdminList();
+          showToast('🗑️ تم حذف الصورة');
+        } catch (e) { showToast('⚠️ تعذر حذف الصورة'); }
+      });
+      foot.appendChild(delBtn);
+      card.append(imgEl, foot);
+      container.appendChild(card);
+    });
   }
 
   /* PWA & التهيئة الأولية */
