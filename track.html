@@ -91,7 +91,30 @@
     .gal-info { padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
     .gal-title { font-size: 13px; font-weight: 900; color: #0f172a; }
     .gal-price { display: inline-block; align-self: flex-start; background: #dcfce7; color: #15803d; border: 1px solid #86efac; border-radius: 8px; padding: 2px 8px; font-size: 12.5px; font-weight: 900; }
-    .gal-cap { font-size: 11.5px; font-weight: 700; color: #64748b; line-height: 1.4; }
+    .gal-media { position: relative; width: 100%; height: 175px; background: #f8fafc; overflow: hidden; }
+    .gal-media img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: pointer; }
+    .gal-nav-btn {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(15,23,42,0.65); color: #ffffff; border: none;
+      width: 28px; height: 28px; border-radius: 50%; font-size: 14px; font-weight: 900;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .gal-nav-prev { right: 6px; }
+    .gal-nav-next { left: 6px; }
+    .gal-counter {
+      position: absolute; bottom: 6px; left: 6px;
+      background: rgba(15,23,42,0.72); color: #ffffff;
+      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 10px;
+    }
+    .gal-thumbs {
+      display: flex; gap: 4px; padding: 5px 8px 0 8px; overflow-x: auto;
+    }
+    .gal-thumb {
+      width: 34px; height: 34px; border-radius: 6px; object-fit: cover;
+      border: 2px solid transparent; cursor: pointer; opacity: 0.7; flex-shrink: 0;
+    }
+    .gal-thumb.active { border-color: #0284c7; opacity: 1; }
+    .gal-cap { font-size: 12px; font-weight: 600; color: #475569; line-height: 1.5; white-space: pre-wrap; }
 
     .zoom-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.88); z-index: 999; display: none; align-items: center; justify-content: center; padding: 16px; }
     .zoom-overlay.open { display: flex; }
@@ -192,21 +215,74 @@
           const gGrid = document.getElementById('publicGalleryGrid');
           gGrid.innerHTML = '';
           info.gallery.forEach(item => {
+            const imgs = (Array.isArray(item.images) && item.images.length > 0)
+              ? item.images.map(x => x.url).filter(Boolean)
+              : (item.url ? [item.url] : []);
+            if (imgs.length === 0) return;
+
+            let curIdx = 0;
             const card = document.createElement('div');
             card.className = 'gal-item';
-            const hasMeta = item.title || item.price || item.caption;
-            card.innerHTML = `
-              <img src="${esc(item.url)}" alt="منتج">
-              ${hasMeta ? `<div class="gal-info">
+            card.style.cursor = 'default';
+
+            const media = document.createElement('div');
+            media.className = 'gal-media';
+            const mainImg = document.createElement('img');
+            mainImg.src = imgs[0];
+            mainImg.alt = item.title || 'منتج';
+            mainImg.onclick = () => {
+              document.getElementById('zoomImg').src = imgs[curIdx];
+              document.getElementById('zoomOverlay').classList.add('open');
+            };
+            media.appendChild(mainImg);
+
+            let counterEl = null;
+            const thumbEls = [];
+            const setSlide = (newIdx) => {
+              curIdx = (newIdx + imgs.length) % imgs.length;
+              mainImg.src = imgs[curIdx];
+              if (counterEl) counterEl.innerText = `${curIdx + 1} / ${imgs.length}`;
+              thumbEls.forEach((th, ti) => th.classList.toggle('active', ti === curIdx));
+            };
+
+            if (imgs.length > 1) {
+              const prevBtn = document.createElement('button');
+              prevBtn.type = 'button'; prevBtn.className = 'gal-nav-btn gal-nav-prev'; prevBtn.innerText = '›';
+              prevBtn.onclick = (e) => { e.stopPropagation(); setSlide(curIdx - 1); };
+              const nextBtn = document.createElement('button');
+              nextBtn.type = 'button'; nextBtn.className = 'gal-nav-btn gal-nav-next'; nextBtn.innerText = '‹';
+              nextBtn.onclick = (e) => { e.stopPropagation(); setSlide(curIdx + 1); };
+              counterEl = document.createElement('span');
+              counterEl.className = 'gal-counter';
+              counterEl.innerText = `1 / ${imgs.length}`;
+              media.append(prevBtn, nextBtn, counterEl);
+            }
+            card.appendChild(media);
+
+            if (imgs.length > 1) {
+              const thumbsBar = document.createElement('div');
+              thumbsBar.className = 'gal-thumbs';
+              imgs.forEach((u, ti) => {
+                const th = document.createElement('img');
+                th.src = u;
+                th.className = 'gal-thumb' + (ti === 0 ? ' active' : '');
+                th.onclick = () => setSlide(ti);
+                thumbEls.push(th);
+                thumbsBar.appendChild(th);
+              });
+              card.appendChild(thumbsBar);
+            }
+
+            if (item.title || item.price || item.caption) {
+              const infoDiv = document.createElement('div');
+              infoDiv.className = 'gal-info';
+              infoDiv.innerHTML = `
                 ${item.title ? `<div class="gal-title">${esc(item.title)}</div>` : ''}
                 ${item.price ? `<div class="gal-price">${esc(item.price)}</div>` : ''}
                 ${item.caption ? `<div class="gal-cap">${esc(item.caption)}</div>` : ''}
-              </div>` : ''}
-            `;
-            card.onclick = () => {
-              document.getElementById('zoomImg').src = item.url;
-              document.getElementById('zoomOverlay').classList.add('open');
-            };
+              `;
+              card.appendChild(infoDiv);
+            }
             gGrid.appendChild(card);
           });
           document.getElementById('gallerySectionCard').style.display = 'flex';

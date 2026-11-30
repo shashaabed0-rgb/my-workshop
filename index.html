@@ -2020,6 +2020,87 @@
       border-color: #475569;
     }
 
+
+    .device-readonly-panel {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    body.dark-mode .device-readonly-panel {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    .ro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+    }
+    .ro-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .ro-lbl { font-size: 11px; font-weight: 700; color: #64748b; }
+    .ro-val { font-size: 13px; font-weight: 800; color: #0f172a; word-break: break-word; }
+    body.dark-mode .ro-val { color: #f1f5f9; }
+    .ro-divider { border: none; border-top: 1px dashed #cbd5e1; margin: 1px 0; }
+    body.dark-mode .ro-divider { border-top-color: #334155; }
+    .ro-issue-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    body.dark-mode .ro-issue-row {
+      background: rgba(217, 119, 6, 0.14);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    .btn-svg-inline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-svg-inline svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .stage-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      background: currentColor;
+    }
+    /* ألوان احترافية هادئة للبطاقات */
+    .device-card { border-width: 1.5px; }
+    .device-card.card-open { border-color: #f59e0b; }
+    .card-open .card-collapsed-bar { background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%); }
+    .device-card.card-cost-check { border-color: #6366f1; box-shadow: 0 3px 10px rgba(99, 102, 241, 0.1); }
+    .card-cost-check .card-collapsed-bar { background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%); }
+    .card-cost-check .receipt-plain, .status-plain-cost { color: #4338ca; }
+    .device-card.card-maintenance { border-color: #0284c7; box-shadow: 0 3px 10px rgba(2, 132, 199, 0.1); }
+    .card-maintenance .card-collapsed-bar { background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%); }
+    .device-card.card-closed { border-color: #10b981; }
+    .card-closed .card-collapsed-bar { background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%); }
+    .device-card.card-debt { border-color: #e11d48; box-shadow: 0 3px 10px rgba(225, 29, 72, 0.1); }
+    .card-debt .card-collapsed-bar { background: linear-gradient(135deg, #ffffff 0%, #fff1f2 100%); }
+
   </style>
 </head>
 <body>
@@ -2132,7 +2213,7 @@
       <span>◀</span>
     </button>
 
-    <div class="sidebar-drawer open" id="drawerStats">
+    <div class="sidebar-drawer" id="drawerStats">
       <button type="button" class="sidebar-drawer-header" onclick="toggleSidebarDrawer('drawerStats')">
         <span class="drawer-header-right"><span class="drawer-icon">📊</span><span>إحصائيات المحل</span></span>
         <span class="drawer-header-left"><span class="drawer-mini-badge" id="sidebarShopBadge">بالمحل: 0</span><span class="drawer-arrow">▼</span></span>
@@ -2159,7 +2240,7 @@
 
     <button type="button" class="sidebar-direct-btn" onclick="openAboutModal(); toggleSidebar();">
       <span class="drawer-header-right"><span class="drawer-icon">ℹ️</span><span>حول التطبيق</span></span>
-      <span style="font-size:11px; font-weight:800; color:#64748b;">v0.1.0</span>
+      <span style="font-size:11px; font-weight:800; color:#64748b;">v0.2.0</span>
     </button>
 
     <div class="sidebar-group-label" id="sidebarAdminGroupLabel">الإدارة والضبط</div>
@@ -2190,7 +2271,7 @@
       </div>
       <div style="text-align:center; padding:6px 0;">
         <div style="font-size:17px; font-weight:900; color:var(--accent-dark);">مركز الدمشقي للصيانة</div>
-        <div style="font-size:12.5px; font-weight:800; color:#64748b; margin-top:2px;">الإصدار v0.1.0</div>
+        <div style="font-size:12.5px; font-weight:800; color:#64748b; margin-top:2px;">الإصدار v0.2.0</div>
       </div>
       <div class="delivery-summary-box" style="font-size:12.5px; line-height:1.8;">
         <strong>أبرز الميزات:</strong><br>
@@ -2597,11 +2678,11 @@
         </div>
       </div>
       <div class="form-group">
-        <label>مواصفات إضافية (اختياري)</label>
-        <input type="text" id="pubGalleryCaptionInput" autocomplete="off" placeholder="مثال: كفالة سنة، جديد...">
+        <label>مواصفات المنتج</label>
+        <textarea id="pubGalleryCaptionInput" style="min-height:58px;" placeholder="اكتب مواصفات المنتج..."></textarea>
       </div>
       <input type="file" id="pubGalleryFileInput" accept="image/*" multiple style="display:none;" onchange="handlePublicGalleryUpload(event)">
-      <button type="button" class="btn-primary" id="pubUploadBtn" onclick="document.getElementById('pubGalleryFileInput').click()">⬆️ اختيار صورة (أو عدة صور) وإضافة للمعرض</button>
+      <button type="button" class="btn-primary" id="pubUploadBtn" onclick="document.getElementById('pubGalleryFileInput').click()">⬆️ اختيار صورة أو أكثر وإضافة المنتج</button>
 
       <div id="pubGalleryAdminList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; margin-top:4px;"></div>
     </div>
@@ -2641,7 +2722,7 @@
   <div class="section-view" id="adminSection">
     <h3 style="margin-top: 2px;">🛡️ إعدادات الإدارة</h3>
 
-    <div class="settings-drawer open" id="adminDrawerPresence">
+    <div class="settings-drawer" id="adminDrawerPresence">
       <button type="button" class="settings-drawer-header" onclick="toggleSettingsDrawer('adminDrawerPresence')">
         <span>🟢 نشاط الموظفين المتصلين</span>
         <span class="settings-drawer-arrow">▼</span>
@@ -2651,7 +2732,7 @@
       </div>
     </div>
 
-    <div class="settings-drawer users-drawer open" id="settingsDrawerUsers">
+    <div class="settings-drawer users-drawer" id="settingsDrawerUsers">
       <button type="button" class="settings-drawer-header" onclick="toggleSettingsDrawer('settingsDrawerUsers')">
         <span>👑 المدير والموظفين والصلاحيات</span>
         <span class="settings-drawer-arrow">▼</span>
@@ -4209,8 +4290,8 @@
     else if (sectionId === 'allDevicesSection') renderAllDevices();
     else if (sectionId === 'debtDevicesSection') renderDebtDevices();
     else if (sectionId === 'showcaseSection') { loadPublicShowcaseAdminUI(); }
-    else if (sectionId === 'adminSection') { clearAllErrorsIn(document.getElementById('adminSection')); renderPresenceListUI(); renderStaffListUI(); renderAuditLogs(); renderStorageStatsUI(); }
-    else if (sectionId === 'settingsSection') { clearAllErrorsIn(document.getElementById('settingsSection')); loadAppSettings(); renderDailyBackupsUI(); }
+    else if (sectionId === 'adminSection') { document.querySelectorAll('#adminSection .settings-drawer.open').forEach(d => d.classList.remove('open')); clearAllErrorsIn(document.getElementById('adminSection')); renderPresenceListUI(); renderStaffListUI(); renderAuditLogs(); renderStorageStatsUI(); }
+    else if (sectionId === 'settingsSection') { document.querySelectorAll('#settingsSection .settings-drawer.open').forEach(d => d.classList.remove('open')); clearAllErrorsIn(document.getElementById('settingsSection')); loadAppSettings(); renderDailyBackupsUI(); }
   }
   function openFilteredAllDevices(f) {
     document.getElementById('sidebar').classList.remove('open');
@@ -4512,14 +4593,14 @@
   }
 
   function getCardVisualTheme(d) {
-    if (d.status === 'closed') return { cardClass: 'card-closed', statusClass: 'status-plain-closed', badgeText: 'انتهاء الصيانة ✅' };
+    if (d.status === 'closed') return { cardClass: 'card-closed', statusClass: 'status-plain-closed', badgeText: 'جاهز للتسليم' };
     if (d.status === 'delivered') {
-      if (d.paymentStatus === 'debt') return { cardClass: 'card-debt', statusClass: 'status-plain-debt', badgeText: 'مسلّم (دين) 📝' };
+      if (d.paymentStatus === 'debt') return { cardClass: 'card-debt', statusClass: 'status-plain-debt', badgeText: 'مسلّم (دين)' };
       return { cardClass: 'card-delivered', statusClass: 'status-plain-delivered', badgeText: d.paymentStatus === 'cash' ? 'تم التسليم (كاش)' : 'تم التسليم' };
     }
-    if (d.subStage === 'cost_check') return { cardClass: 'card-cost-check', statusClass: 'status-plain-cost', badgeText: 'فحص التكلفة 💰' };
-    if (d.subStage === 'in_maintenance') return { cardClass: 'card-maintenance', statusClass: 'status-plain-maint', badgeText: 'قيد الصيانة ⚙️' };
-    return { cardClass: 'card-open', statusClass: 'status-plain-open', badgeText: 'ملف مفتوح 📂' };
+    if (d.subStage === 'cost_check') return { cardClass: 'card-cost-check', statusClass: 'status-plain-cost', badgeText: 'فحص التكلفة' };
+    if (d.subStage === 'in_maintenance') return { cardClass: 'card-maintenance', statusClass: 'status-plain-maint', badgeText: 'قيد الصيانة' };
+    return { cardClass: 'card-open', statusClass: 'status-plain-open', badgeText: 'ملف مفتوح' };
   }
 
   function buildStaffDrawerHtml(d) {
@@ -4530,7 +4611,7 @@
       if (d.deliveredBy) entries.push({ user: d.deliveredBy, action: 'سلّم الجهاز', date: d.dateDelivered || '' });
     }
     if (entries.length === 0) return '';
-    return `<div class="staff-drawer"><div class="staff-drawer-header" onclick="toggleStaffDrawer(this)"><span>👷 مراحل العمل على الجهاز (${entries.length})</span><span class="staff-drawer-arrow">▼</span></div><div class="staff-drawer-body">${entries.map(e => `<div class="staff-log-line"><span><strong>${escHtml(e.user)}</strong> — ${escHtml(e.action)}</span><span style="font-size:11px;color:#64748b;direction:ltr;">${escHtml(e.time || e.date || '')}</span></div>`).join('')}</div></div>`;
+    return `<div class="staff-drawer"><div class="staff-drawer-header" onclick="toggleStaffDrawer(this)"><span>سجل مراحل العمل (${entries.length})</span><span class="staff-drawer-arrow">▼</span></div><div class="staff-drawer-body">${entries.map(e => `<div class="staff-log-line"><span><strong>${escHtml(e.user)}</strong> — ${escHtml(e.action)}</span><span style="font-size:11px;color:#64748b;direction:ltr;">${escHtml(e.time || e.date || '')}</span></div>`).join('')}</div></div>`;
   }
 
   function buildPhoneRowHtml(d, idx, isReady) {
@@ -4554,68 +4635,79 @@
       <div class="card-collapsed-bar" onclick="toggleCardAccordion(this)">
         <div class="collapsed-main-info">
           <div class="collapsed-top-line">
-            <span class="receipt-plain">رقم ${escHtml(d.receiptId)}</span><span style="color:#94a3b8;">-</span>
+            <span class="receipt-plain">#${escHtml(d.receiptId)}</span><span style="color:#94a3b8;">•</span>
             <span class="collapsed-cust-name">${escHtml(d.name || 'بدون اسم')}</span> ${custBadge} ${returnTxt}
           </div>
           <div class="collapsed-device-name">${escHtml(d.deviceType || 'جهاز غير محدد')}</div>
         </div>
         <div class="collapsed-left-side ${theme.statusClass}">
-          <span class="card-status-label">${theme.badgeText}</span><span class="expand-arrow">▼</span>
+          <span class="stage-dot"></span>
+          <span class="card-status-label">${theme.badgeText}</span>
+          <span class="expand-arrow">▾</span>
         </div>
       </div>`;
 
-    const metaGridHtml = `
-      <div class="deliver-card-summary">
-        <div class="deliver-summary-tile"><span class="deliver-tile-label">تاريخ الاستلام</span><span class="deliver-tile-val date-text">${escHtml(d.dateIn || '-')}</span></div>
-        <div class="deliver-summary-tile cost-tile"><span class="deliver-tile-label">التكلفة</span><span class="deliver-tile-val" id="costValueText_${idx}">${escHtml(d.cost || 'غير محددة')}</span></div>
-        ${d.dateClosed ? `<div class="deliver-summary-tile"><span class="deliver-tile-label">انتهاء الصيانة</span><span class="deliver-tile-val date-text">${escHtml(d.dateClosed)}</span></div>` : ''}
-        ${d.dateDelivered ? `<div class="deliver-summary-tile"><span class="deliver-tile-label">تاريخ التسليم</span><span class="deliver-tile-val date-text">${escHtml(d.dateDelivered)}</span></div>` : ''}
-        ${d.trackCode ? `<div class="deliver-summary-tile"><span class="deliver-tile-label">رمز المتابعة</span><span class="deliver-tile-val" style="direction:ltr;text-align:right;color:#0369a1;">${escHtml(d.trackCode)}</span></div>` : ''}
-        ${d.barcode ? `<div class="deliver-summary-tile"><span class="deliver-tile-label">الباركود</span><span class="deliver-tile-val" style="direction:ltr;text-align:right;">${escHtml(d.barcode)}</span></div>` : ''}
+    const readonlyPanelHtml = `
+      <div class="device-readonly-panel">
+        <div class="ro-grid">
+          <div class="ro-item"><span class="ro-lbl">تاريخ الاستلام</span><span class="ro-val date-text">${escHtml(d.dateIn || '-')}</span></div>
+          <div class="ro-item"><span class="ro-lbl">التكلفة</span><span class="ro-val" id="costValueText_${idx}" style="color:#4338ca;">${escHtml(d.cost || 'غير محددة')}</span></div>
+          ${d.trackCode ? `<div class="ro-item"><span class="ro-lbl">رمز المتابعة</span><span class="ro-val" style="direction:ltr;text-align:right;color:#0369a1;">${escHtml(d.trackCode)}</span></div>` : ''}
+          ${d.barcode ? `<div class="ro-item"><span class="ro-lbl">الباركود</span><span class="ro-val" style="direction:ltr;text-align:right;">${escHtml(d.barcode)}</span></div>` : ''}
+          ${d.dateClosed ? `<div class="ro-item"><span class="ro-lbl">انتهاء الصيانة</span><span class="ro-val date-text">${escHtml(d.dateClosed)}</span></div>` : ''}
+          ${d.dateDelivered ? `<div class="ro-item"><span class="ro-lbl">تاريخ التسليم</span><span class="ro-val date-text">${escHtml(d.dateDelivered)}</span></div>` : ''}
+        </div>
+        <hr class="ro-divider">
+        ${buildPhoneRowHtml(d, idx, isReady)}
+        <div class="ro-issue-row">
+          <span style="font-size:12px;font-weight:800;color:#b45309;white-space:nowrap;">العطل:</span>
+          <span style="font-weight:700;text-align:left;word-break:break-word;">${escHtml(d.issue || '-')}</span>
+        </div>
       </div>`;
+
+    const svgCost = '<svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
+    const svgWrench = '<svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
+    const svgCheck = '<svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+    const svgSave = '<svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>';
+    const svgShare = '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
+    const svgEdit = '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+    const svgTrash = '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
 
     let bodyExtra = '';
     if (mode === 'open') {
       bodyExtra = `
         <div class="workflow-buttons-grid">
-          <button type="button" id="btnCostStage_${idx}" class="btn-cost-check ${d.subStage === 'cost_check' ? 'active-stage' : ''}" onclick="handleCostCheckClick(${idx})"><span style="font-size:16px;">💰</span><span>فحص التكلفة</span></button>
-          <button type="button" id="btnMaintStage_${idx}" class="btn-in-maintenance ${d.subStage === 'in_maintenance' ? 'active-stage' : ''}" onclick="handleInMaintenanceClick(${idx})"><span style="font-size:16px;">⚙️</span><span>قيد الصيانة</span></button>
-          <button type="button" class="btn-close-file" onclick="openCloseFileModal(${idx})"><span style="font-size:16px;">✅</span><span>انتهاء الصيانة</span></button>
+          <button type="button" id="btnCostStage_${idx}" class="btn-cost-check btn-svg-inline ${d.subStage === 'cost_check' ? 'active-stage' : ''}" style="flex-direction:column;gap:4px;" onclick="handleCostCheckClick(${idx})">${svgCost}<span>فحص التكلفة</span></button>
+          <button type="button" id="btnMaintStage_${idx}" class="btn-in-maintenance btn-svg-inline ${d.subStage === 'in_maintenance' ? 'active-stage' : ''}" style="flex-direction:column;gap:4px;" onclick="handleInMaintenanceClick(${idx})">${svgWrench}<span>قيد الصيانة</span></button>
+          <button type="button" class="btn-close-file btn-svg-inline" style="flex-direction:column;gap:4px;" onclick="openCloseFileModal(${idx})">${svgCheck}<span>انتهاء الصيانة</span></button>
         </div>
         <div class="quick-cost-popover" id="costBox_${idx}">
-          <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12.5px;font-weight:800;color:#6b21a8;">التكلفة التقديرية</span><button type="button" style="background:none;border:none;font-weight:bold;color:#6b21a8;cursor:pointer;" onclick="document.getElementById('costBox_${idx}').classList.remove('open')">✕</button></div>
-          <div class="search-bar"><input type="text" id="quickCostInput_${idx}" placeholder="المبلغ..." value="${escHtml(d.cost || '')}" oninput="autoSyncOpenFields(${idx})"><button type="button" class="btn-primary" style="width:auto;padding:0 16px;background:#7e22ce;" onclick="saveQuickCostInline(${idx})">تثبيت</button></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12.5px;font-weight:800;color:#4338ca;">التكلفة التقديرية</span><button type="button" style="background:none;border:none;font-weight:bold;color:#4338ca;cursor:pointer;" onclick="document.getElementById('costBox_${idx}').classList.remove('open')">✕</button></div>
+          <div class="search-bar"><input type="text" id="quickCostInput_${idx}" placeholder="المبلغ..." value="${escHtml(d.cost || '')}" oninput="autoSyncOpenFields(${idx})"><button type="button" class="btn-primary" style="width:auto;padding:0 16px;background:#4338ca;" onclick="saveQuickCostInline(${idx})">تثبيت</button></div>
         </div>
         <div class="form-group"><label>الملاحظات / القطع</label><textarea id="work_${idx}" placeholder="اكتب ملاحظات الصيانة..." oninput="autoSyncOpenFields(${idx})">${escHtml(d.workDone || '')}</textarea></div>
         <div class="${canShare ? 'actions-row' : ''}">
-          <button type="button" id="saveNotesBtn_${idx}" class="btn-primary" onclick="saveOpenCardNotes(${idx})">💾 حفظ</button>
-          ${canShare ? `<button type="button" class="btn-share" onclick="shareDeviceReport(${idx}, false)">📤 مشاركة</button>` : ''}
+          <button type="button" id="saveNotesBtn_${idx}" class="btn-primary btn-svg-inline" onclick="saveOpenCardNotes(${idx})">${svgSave}<span>حفظ</span></button>
+          ${canShare ? `<button type="button" class="btn-share btn-svg-inline" onclick="shareDeviceReport(${idx}, false)">${svgShare}<span>مشاركة</span></button>` : ''}
         </div>`;
     } else {
       const workBlock = (d.workDone && d.workDone.trim()) ? `<div class="section-block block-work"><span class="section-block-title">الصيانة المنجزة:</span><span class="section-block-text">${escHtml(d.workDone)}</span></div>` : '';
       let primaryBtn = '';
-      if (mode === 'deliver') primaryBtn = `<button type="button" class="btn-success" onclick="askConfirmDelivery(${idx})">✅ تسليم الجهاز</button>`;
+      if (mode === 'deliver') primaryBtn = `<button type="button" class="btn-success btn-svg-inline" onclick="askConfirmDelivery(${idx})">${svgCheck}<span>تسليم الجهاز</span></button>`;
       else if (mode === 'quick' && d.status === 'closed' && hasPermission('canDeliver')) primaryBtn = `<button type="button" class="btn-success" onclick="jumpToDevice('deliverSection', ${idx})">الذهاب للتسليم</button>`;
-      else if (mode === 'quick' && d.status === 'open' && hasPermission('canMaintain')) primaryBtn = `<button type="button" class="btn-primary" onclick="jumpToDevice('openFileSection', ${idx})">فتح ملف الصيانة</button>`;
-      else if (d.status === 'delivered' && d.paymentStatus === 'debt' && hasPermission('canViewDebt')) primaryBtn = `<button type="button" class="btn-success" onclick="askSettleDebt(${idx})">💵 تسديد الدين</button>`;
+      else if (mode === 'quick' && d.status === 'open' && hasPermission('canMaintain')) primaryBtn = `<button type="button" class="btn-primary" onclick="jumpToDevice('openFileSection', ${idx})">متابعة الصيانة</button>`;
+      else if (d.status === 'delivered' && d.paymentStatus === 'debt' && hasPermission('canViewDebt')) primaryBtn = `<button type="button" class="btn-success" onclick="askSettleDebt(${idx})">تسديد الدين</button>`;
 
-      const shareBtn = canShare ? `<button type="button" class="btn-share" onclick="shareDeviceReport(${idx}, ${isReady})">📤 مشاركة</button>` : '';
+      const shareBtn = canShare ? `<button type="button" class="btn-share btn-svg-inline" onclick="shareDeviceReport(${idx}, ${isReady})">${svgShare}<span>مشاركة</span></button>` : '';
       const actionsRow = (primaryBtn && shareBtn) ? `<div class="actions-row">${shareBtn}${primaryBtn}</div>` : (primaryBtn || shareBtn);
 
       const canE = hasPermission('canEdit'), canD = hasPermission('canDelete');
-      const editDelBar = (mode !== 'deliver' && (canE || canD)) ? `<div class="admin-edit-delete-bar" style="${(canE && canD) ? 'grid-template-columns:1fr 1fr;' : 'grid-template-columns:1fr;'}">${canE ? `<button type="button" class="btn-edit" onclick="openEditModal(${idx})">✏️ تعديل</button>` : ''}${canD ? `<button type="button" class="btn-danger" onclick="askDeleteDeviceFile(${idx})">🗑️ حذف</button>` : ''}</div>` : '';
+      const editDelBar = (mode !== 'deliver' && (canE || canD)) ? `<div class="admin-edit-delete-bar" style="${(canE && canD) ? 'grid-template-columns:1fr 1fr;' : 'grid-template-columns:1fr;'}">${canE ? `<button type="button" class="btn-edit btn-svg-inline" onclick="openEditModal(${idx})">${svgEdit}<span>تعديل</span></button>` : ''}${canD ? `<button type="button" class="btn-danger btn-svg-inline" onclick="askDeleteDeviceFile(${idx})">${svgTrash}<span>حذف</span></button>` : ''}</div>` : '';
       bodyExtra = `${workBlock}${actionsRow}${editDelBar}`;
     }
 
-    card.innerHTML = `${headerHtml}<div class="card-body-content">${metaGridHtml}${buildPhoneRowHtml(d, idx, isReady)}<div class="section-block block-issue"><span class="section-block-title">العطل:</span><span class="section-block-text">${escHtml(d.issue || '-')}</span></div>${buildHistoryHtml(d.historyLog || getHistoryForBarcode(d.barcode, d.receiptId), d.deviceType)}${bodyExtra}${buildStaffDrawerHtml(d)}</div>`;
+    card.innerHTML = `${headerHtml}<div class="card-body-content">${readonlyPanelHtml}${buildHistoryHtml(d.historyLog || getHistoryForBarcode(d.barcode, d.receiptId), d.deviceType)}${bodyExtra}${buildStaffDrawerHtml(d)}</div>`;
     return card;
-  }
-
-  function isSearchQueryReady(rawQ) {
-    const q = normalizeSearchText(rawQ);
-    if (!q) return true;
-    const isNumericOnly = /^[0-9]+$/.test(q);
-    return isNumericOnly ? q.length >= 3 : q.length >= 2;
   }
 
   function getDeviceMatchScore(d, rawQ) {
@@ -4681,7 +4773,7 @@
       container.innerHTML = '<div class="search-results-bar"><span>اكتب حرفين على الأقل للكلمات أو 3 أرقام للبحث...</span><button type="button" class="clear-search-pill" onclick="clearQuickSearch()">مسح ✕</button></div>';
       return;
     }
-    renderDeviceListSection('quickSearchResults', 'quick', () => true, 'mainSearchInput', true, keepIdx);
+    renderDeviceListSection('quickSearchResults', 'quick', () => true, 'mainSearchInput', false, keepIdx);
     const bar = document.createElement('div'); bar.className = 'search-results-bar';
     bar.innerHTML = '<span>نتائج البحث</span><button type="button" class="clear-search-pill" onclick="clearQuickSearch()">مسح ✕</button>';
     container.prepend(bar);
@@ -4690,8 +4782,8 @@
   function jumpToDevice(secId, idx) {
     const d = devices[idx]; if (!d) return;
     openSection(secId);
-    if (secId === 'openFileSection') { document.getElementById('searchOpenInput').value = d.receiptId; renderOpenDevices(true, idx); }
-    else if (secId === 'deliverSection') { document.getElementById('searchDeliverInput').value = d.receiptId; renderDeliverDevices(true, idx); }
+    if (secId === 'openFileSection') { document.getElementById('searchOpenInput').value = d.receiptId; renderOpenDevices(false, null); }
+    else if (secId === 'deliverSection') { document.getElementById('searchDeliverInput').value = d.receiptId; renderDeliverDevices(false, null); }
   }
 
   function getExpandedIdx(cid) {
@@ -5174,6 +5266,7 @@
     try {
       await refreshAuthTokenIfNeeded();
       if (!Array.isArray(publicShowcaseData.gallery)) publicShowcaseData.gallery = [];
+      const uploadedImages = [];
       for (const file of files) {
         const blob = await compressImageToBlob(file);
         const fileName = `img_${Date.now()}_${Math.floor(Math.random() * 10000)}.jpg`;
@@ -5188,19 +5281,28 @@
         });
         if (!upRes.ok) throw new Error('Upload failed ' + upRes.status);
         const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/workshop-gallery/${fileName}`;
-        publicShowcaseData.gallery.unshift({ path: fileName, url: publicUrl, title, price, caption });
+        uploadedImages.push({ path: fileName, url: publicUrl });
       }
+      publicShowcaseData.gallery.unshift({
+        id: 'prod_' + Date.now(),
+        title,
+        price,
+        caption,
+        url: uploadedImages[0].url,
+        path: uploadedImages[0].path,
+        images: uploadedImages
+      });
       await persistPublicShowcaseToCloud();
       if (nameEl) nameEl.value = '';
       if (priceEl) priceEl.value = '';
       if (captionEl) captionEl.value = '';
       renderPublicGalleryAdminList();
-      showToast(`✅ تم رفع ${files.length} صورة للمعرض`);
+      showToast(`✅ تمت إضافة المنتج (${uploadedImages.length} صورة)`);
     } catch (e) {
       showToast('❌ تعذر الرفع (تأكد من تنفيذ ملف SQL للمخزن)');
     } finally {
       event.target.value = '';
-      if (btn) btn.innerText = '⬆️ اختيار صورة (أو عدة صور) وإضافة للمعرض';
+      if (btn) btn.innerText = '⬆️ اختيار صورة أو أكثر وإضافة المنتج';
     }
   }
 
@@ -5214,11 +5316,18 @@
     }
     container.innerHTML = '';
     list.forEach((item, idx) => {
+      const imgs = (Array.isArray(item.images) && item.images.length > 0) ? item.images : [{ path: item.path, url: item.url }];
       const card = document.createElement('div');
-      card.style.cssText = 'border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#f8fafc; display:flex; flex-direction:column;';
+      card.style.cssText = 'border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; background:#f8fafc; display:flex; flex-direction:column; position:relative;';
       const imgEl = document.createElement('img');
-      imgEl.src = item.url;
+      imgEl.src = imgs[0].url;
       imgEl.style.cssText = 'width:100%; height:110px; object-fit:cover;';
+      if (imgs.length > 1) {
+        const cnt = document.createElement('span');
+        cnt.style.cssText = 'position:absolute; top:6px; left:6px; background:rgba(15,23,42,0.75); color:#fff; font-size:11px; font-weight:800; padding:2px 7px; border-radius:10px;';
+        cnt.innerText = `📷 ${imgs.length}`;
+        card.appendChild(cnt);
+      }
       const foot = document.createElement('div');
       foot.style.cssText = 'padding:6px; display:flex; flex-direction:column; gap:4px;';
       if (item.title) {
@@ -5245,13 +5354,16 @@
       delBtn.addEventListener('click', async () => {
         try {
           await refreshAuthTokenIfNeeded();
-          await fetch(`${SUPABASE_URL}/storage/v1/object/workshop-gallery/${encodeURIComponent(item.path)}`, {
-            method: 'DELETE',
-            headers: {
-              'apikey': SUPABASE_ANON_KEY,
-              'Authorization': 'Bearer ' + (authSession ? authSession.access_token : SUPABASE_ANON_KEY)
-            }
-          });
+          for (const im of imgs) {
+            if (!im.path) continue;
+            await fetch(`${SUPABASE_URL}/storage/v1/object/workshop-gallery/${encodeURIComponent(im.path)}`, {
+              method: 'DELETE',
+              headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': 'Bearer ' + (authSession ? authSession.access_token : SUPABASE_ANON_KEY)
+              }
+            });
+          }
           publicShowcaseData.gallery.splice(idx, 1);
           await persistPublicShowcaseToCloud();
           renderPublicGalleryAdminList();
