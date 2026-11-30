@@ -1677,6 +1677,49 @@
       border-right: 3px solid #0284c7;
     }
 
+
+    .action-card.all-devices-card {
+      background: linear-gradient(145deg, #ffffff, #f1f5f9);
+      border-color: #64748b;
+    }
+    .audit-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-right: 4px solid #0284c7;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .audit-card.audit-delete { border-right-color: #dc2626; background: #fef2f2; }
+    .audit-card.audit-cost { border-right-color: #7e22ce; background: #faf5ff; }
+    .audit-card.audit-edit { border-right-color: #d97706; background: #fffbeb; }
+    .audit-card.audit-deliver { border-right-color: #16a34a; background: #f0fdf4; }
+    .audit-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+    .audit-detail { font-size: 12.5px; font-weight: 700; color: #334155; line-height: 1.5; }
+    .audit-time { font-size: 11px; font-weight: 700; color: #64748b; direction: ltr; }
+    .storage-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .storage-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #16a34a);
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
   </style>
 </head>
 <body>
@@ -1842,6 +1885,17 @@
     </button>
 
     
+    <button type="button" class="sidebar-direct-btn" id="sidebarAuditBtn" style="border-color:#c084fc; background:linear-gradient(145deg,#ffffff,#faf5ff); color:#6b21a8;" onclick="openAuditSection()">
+      <span class="drawer-header-right">
+        <span class="drawer-icon">🕵️</span>
+        <span>التدقيق والمتابعة</span>
+      </span>
+      <span class="drawer-header-left">
+        <span class="drawer-mini-badge" id="sidebarAuditCountBadge" style="background:#f3e8ff; color:#6b21a8; border-color:#d8b4fe;">0</span>
+        <span class="sidebar-item-arrow" style="color:#6b21a8;">◀</span>
+      </span>
+    </button>
+
     <button type="button" class="sidebar-direct-btn debt-btn" id="sidebarDebtBtn" onclick="openDebtDevicesSection()">
       <span class="drawer-header-right">
         <span class="drawer-icon">📒</span>
@@ -2064,19 +2118,12 @@
         <div class="action-icon">📒</div>
         <div class="action-title" style="color:#b91c1c;">ملفات الدين</div>
       </div>
-    </div>
 
-    <div class="home-stats-section">
-      <button type="button" class="sidebar-direct-btn" style="padding:14px 16px; border-color:#94a3b8; background:linear-gradient(145deg,#ffffff,#f8fafc);" onclick="openFilteredAllDevices('all')">
-        <span class="drawer-header-right">
-          <span class="drawer-icon">📁</span>
-          <span style="font-size:15px; font-weight:800;">جميع الأجهزة المستلمة</span>
-        </span>
-        <span class="drawer-header-left">
-          <span class="drawer-mini-badge" id="homeAllCountBadge" style="font-size:13px; padding:3px 10px;">0</span>
-          <span class="sidebar-item-arrow">◀</span>
-        </span>
-      </button>
+      <div class="action-card all-devices-card" id="homeCardAll" onclick="openFilteredAllDevices('all')">
+        <div class="action-icon">📁</div>
+        <div class="action-title">جميع الأجهزة</div>
+        <div class="action-sub" id="homeAllCountBadge">0 جهاز</div>
+      </div>
     </div>
   </div>
 
@@ -2188,6 +2235,24 @@
   </div>
 
   
+  <div class="section-view" id="auditSection">
+    <div class="receive-header-row">
+      <h3 style="color:#6b21a8;">🕵️ التدقيق والمتابعة (آخر 10 أيام)</h3>
+      <span class="section-count-clean" id="auditCountLabel">0 حركة</span>
+    </div>
+    <div class="filter-pills">
+      <button class="filter-pill active" id="audit_pill_all" onclick="setAuditFilter('all')">الكل</button>
+      <button class="filter-pill" id="audit_pill_cost" onclick="setAuditFilter('cost')">تعديل الأجور</button>
+      <button class="filter-pill" id="audit_pill_delete" onclick="setAuditFilter('delete')">الحذف</button>
+      <button class="filter-pill" id="audit_pill_edit" onclick="setAuditFilter('edit')">التعديلات</button>
+      <button class="filter-pill" id="audit_pill_deliver" onclick="setAuditFilter('deliver')">التسليم والدين</button>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="searchAuditInput" autocomplete="off" placeholder="ابحث باسم الموظف، رقم الوصل، أو الحركة..." oninput="renderAuditLogs()">
+    </div>
+    <div id="auditLogsList" style="display:flex; flex-direction:column; gap:8px; padding-bottom:24px;"></div>
+  </div>
+
   <div class="section-view" id="settingsSection">
     <h3 style="margin-top: 2px;">إعدادات البرنامج</h3>
 
@@ -2257,6 +2322,44 @@
     </div>
     
     
+
+    <div class="settings-drawer" id="settingsDrawerStorage">
+      <button type="button" class="settings-drawer-header" onclick="toggleSettingsDrawer('settingsDrawerStorage'); renderStorageStatsUI();">
+        <span>📊 المساحة المستهلكة من الاستضافة</span>
+        <span class="settings-drawer-arrow">▼</span>
+      </button>
+      <div class="settings-drawer-body">
+        <div class="deliver-card-summary">
+          <div class="deliver-summary-tile">
+            <span class="deliver-tile-label">قاعدة البيانات السحابية</span>
+            <span class="deliver-tile-val" id="storageCloudSizeVal">0 KB</span>
+          </div>
+          <div class="deliver-summary-tile">
+            <span class="deliver-tile-label">التخزين المحلي (الجهاز)</span>
+            <span class="deliver-tile-val" id="storageLocalSizeVal">0 KB</span>
+          </div>
+          <div class="deliver-summary-tile">
+            <span class="deliver-tile-label">عدد الأجهزة</span>
+            <span class="deliver-tile-val" id="storageDevicesCountVal">0</span>
+          </div>
+          <div class="deliver-summary-tile">
+            <span class="deliver-tile-label">سجلات التدقيق (10 أيام)</span>
+            <span class="deliver-tile-val" id="storageAuditCountVal">0</span>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:4px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:#334155;">
+            <span>نسبة الاستهلاك من السحابة (الحد المجاني 500 MB)</span>
+            <span id="storagePctLabel">0%</span>
+          </div>
+          <div class="storage-bar-bg">
+            <div class="storage-bar-fill" id="storageBarFill" style="width: 1%;"></div>
+          </div>
+        </div>
+        <button type="button" class="btn-edit" onclick="renderStorageStatsUI()">🔄 تحديث القياس</button>
+      </div>
+    </div>
+
     <div class="settings-drawer" id="settingsDrawerCenter">
       <button type="button" class="settings-drawer-header" onclick="toggleSettingsDrawer('settingsDrawerCenter')">
         <span>🏷️ اسم المركز والشعار</span>
@@ -2467,6 +2570,153 @@
   let failedLoginAttempts = 0;
   let loginLockUntil = 0;
 
+
+  const AUDIT_RETENTION_MS = 10 * 24 * 60 * 60 * 1000;
+  let auditLogs = [];
+  try {
+    const savedAudit = JSON.parse(safeGetStorage('dimashqi_audit_logs', '[]') || '[]');
+    if (Array.isArray(savedAudit)) auditLogs = savedAudit;
+  } catch (e) { auditLogs = []; }
+  let currentAuditFilter = 'all';
+
+  function pruneOldAuditLogs() {
+    const cutoff = Date.now() - AUDIT_RETENTION_MS;
+    auditLogs = auditLogs.filter(a => Number(a.ts || 0) >= cutoff);
+  }
+  pruneOldAuditLogs();
+
+  function recordAuditEvent(category, actionTitle, detailsText, receiptId = '') {
+    pruneOldAuditLogs();
+    const now = new Date();
+    const actor = getCurrentUser();
+    auditLogs.unshift({
+      id: 'aud_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      ts: Date.now(),
+      date: getCleanDate(),
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      user: actor.name,
+      role: actor.role === 'manager' ? 'المدير' : 'موظف',
+      category: category || 'edit',
+      action: actionTitle,
+      details: detailsText,
+      receiptId: receiptId ? String(receiptId) : ''
+    });
+    safeSetStorage('dimashqi_audit_logs', JSON.stringify(auditLogs));
+    updateAuditBadge();
+  }
+
+  function updateAuditBadge() {
+    pruneOldAuditLogs();
+    const b = document.getElementById('sidebarAuditCountBadge');
+    if (b) b.innerText = auditLogs.length;
+    const lbl = document.getElementById('auditCountLabel');
+    if (lbl) lbl.innerText = `${auditLogs.length} حركة`;
+  }
+
+  function openAuditSection() {
+    if (!isManager()) {
+      showConfirm('عذراً، قسم التدقيق والمتابعة مخصص للمدير فقط.', '🔒');
+      return;
+    }
+    const sb = document.getElementById('sidebar');
+    const ov = document.getElementById('sidebarOverlay');
+    if (sb) sb.classList.remove('open');
+    if (ov) ov.classList.remove('open');
+    openSection('auditSection');
+    renderAuditLogs();
+  }
+
+  function setAuditFilter(cat) {
+    currentAuditFilter = cat;
+    ['all', 'cost', 'delete', 'edit', 'deliver'].forEach(k => {
+      const btn = document.getElementById('audit_pill_' + k);
+      if (btn) btn.classList.toggle('active', k === cat);
+    });
+    renderAuditLogs();
+  }
+
+  function renderAuditLogs() {
+    pruneOldAuditLogs();
+    updateAuditBadge();
+    const container = document.getElementById('auditLogsList');
+    if (!container) return;
+    const q = normalizeSearchText((document.getElementById('searchAuditInput') || {}).value || '');
+
+    const filtered = auditLogs.filter(a => {
+      if (currentAuditFilter !== 'all' && a.category !== currentAuditFilter) return false;
+      if (!q) return true;
+      const hay = normalizeSearchText(`${a.user} ${a.action} ${a.details} ${a.receiptId} ${a.date}`);
+      return hay.includes(q);
+    });
+
+    container.innerHTML = '';
+    if (filtered.length === 0) {
+      container.innerHTML = '<div style="text-align:center; color:#64748b; padding:20px; font-weight:700;">لا توجد حركات مسجلة مطابقة.</div>';
+      return;
+    }
+
+    filtered.forEach(a => {
+      const cls = a.category === 'delete' ? 'audit-delete'
+        : a.category === 'cost' ? 'audit-cost'
+        : a.category === 'deliver' ? 'audit-deliver'
+        : a.category === 'edit' ? 'audit-edit' : '';
+      const card = document.createElement('div');
+      card.className = `audit-card ${cls}`;
+      card.innerHTML = `
+        <div class="audit-top">
+          <span>${escHtml(a.user)} (${escHtml(a.role)}) — ${escHtml(a.action)}</span>
+          <span class="audit-time">${escHtml(a.date)} ${escHtml(a.time)}</span>
+        </div>
+        <div class="audit-detail">${escHtml(a.details)}</div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function formatBytesReadable(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function renderStorageStatsUI() {
+    try {
+      const cloudObj = {
+        devices,
+        users: usersList,
+        auditLogs,
+        auditLogs,
+        deletedDeviceKeys,
+        appTitle: safeGetStorage('dimashqi_app_title', ''),
+        deviceTypes: getLearnedDeviceKeywords()
+      };
+      const cloudBytes = new Blob([JSON.stringify(cloudObj)]).size;
+      let localBytes = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('dimashqi_')) {
+          localBytes += new Blob([k + (localStorage.getItem(k) || '')]).size;
+        }
+      }
+      const maxFreeBytes = 500 * 1024 * 1024;
+      const pct = Math.min(100, (cloudBytes / maxFreeBytes) * 100);
+
+      const cEl = document.getElementById('storageCloudSizeVal');
+      const lEl = document.getElementById('storageLocalSizeVal');
+      const dEl = document.getElementById('storageDevicesCountVal');
+      const aEl = document.getElementById('storageAuditCountVal');
+      const pEl = document.getElementById('storagePctLabel');
+      const bEl = document.getElementById('storageBarFill');
+
+      if (cEl) cEl.innerText = formatBytesReadable(cloudBytes);
+      if (lEl) lEl.innerText = formatBytesReadable(localBytes);
+      if (dEl) dEl.innerText = devices.length;
+      if (aEl) aEl.innerText = auditLogs.length;
+      if (pEl) pEl.innerText = pct.toFixed(4) + '%';
+      if (bEl) bEl.style.width = Math.max(2, pct) + '%';
+    } catch (e) {}
+  }
+
   /* دوال التخزين الآمنة */
   function safeGetStorage(key, fallback = null) {
     try {
@@ -2658,6 +2908,8 @@
 
     const settingsBtn = document.getElementById('sidebarSettingsBtn');
     if (settingsBtn) settingsBtn.style.display = mgr ? 'flex' : 'none';
+    const auditBtn = document.getElementById('sidebarAuditBtn');
+    if (auditBtn) auditBtn.style.display = mgr ? 'flex' : 'none';
   }
 
   function openSectionWithPermission(sectionId, permKey) {
@@ -2668,64 +2920,7 @@
     openSection(sectionId);
   }
 
-  function openAuthModal(forced = false) {
-    const closeBtn = document.getElementById('authCloseBtn');
-    if (closeBtn) closeBtn.style.display = forced ? 'none' : 'inline-block';
-    document.getElementById('authPinInput').value = '';
-    document.getElementById('authErrorMsg').style.display = 'none';
-    selectedAuthUserId = getCurrentUser().id;
-    renderAuthUserGrid();
-    document.getElementById('authModal').classList.add('open');
-  }
 
-  function closeAuthModal() {
-    document.getElementById('authModal').classList.remove('open');
-  }
-
-  function renderAuthUserGrid() {
-    const grid = document.getElementById('authUserGrid');
-    if (!grid) return;
-    grid.innerHTML = '';
-    usersList.filter(u => u.active !== false).forEach(u => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      const isMgr = u.role === 'manager';
-      btn.className = `user-pick-btn ${isMgr ? 'manager-pick' : ''} ${selectedAuthUserId === u.id ? 'selected' : ''}`;
-      btn.innerHTML = `
-        <span style="font-size:18px;">${isMgr ? '👑' : '🔧'}</span>
-        <span style="font-size:13px; font-weight:900; color:#0f172a;">${u.name}</span>
-        <span style="font-size:11px; font-weight:700; color:#64748b;">${isMgr ? 'المدير' : (u.title || 'موظف')}</span>
-      `;
-      btn.onclick = () => {
-        selectedAuthUserId = u.id;
-        renderAuthUserGrid();
-        document.getElementById('authPinInput').focus();
-      };
-      grid.appendChild(btn);
-    });
-  }
-
-  function submitAuthLogin() {
-    const pinVal = (document.getElementById('authPinInput').value || '').trim();
-    const errEl = document.getElementById('authErrorMsg');
-    const target = usersList.find(u => u.id === selectedAuthUserId && u.active !== false);
-    if (!target) {
-      errEl.innerText = 'يرجى اختيار الحساب أولاً';
-      errEl.style.display = 'block';
-      return;
-    }
-    if (String(target.pin || '') !== pinVal) {
-      errEl.innerText = '❌ رمز الدخول (PIN) غير صحيح';
-      errEl.style.display = 'block';
-      return;
-    }
-    currentUserId = target.id;
-    safeSetStorage('dimashqi_current_user_id', currentUserId);
-    closeAuthModal();
-    applyUserPermissionsUI();
-    goHome();
-    showToast(`مرحباً ${target.name} 👋`);
-  }
 
   /* صفحة تسجيل الدخول الإجبارية */
   function toggleSecretVisibility(inputId, btnEl) {
@@ -2824,6 +3019,8 @@
     hideLoginPage();
     applyUserPermissionsUI();
     goHome();
+    recordAuditEvent('edit', 'تسجيل دخول', `تم الدخول إلى النظام بحساب ${target.name}`);
+    pushToCloudIfConnected();
     showToast(`مرحباً ${target.name}`);
   }
 
@@ -2858,7 +3055,8 @@
       mgr.name = newName;
       mgr.email = newEmail;
       mgr.pin = newPin;
-      saveUsersState();
+      recordAuditEvent('edit', 'تحديث بيانات الموظفين/المدير', 'تم تعديل حسابات أو صلاحيات المستخدمين');
+    saveUsersState();
       applyUserPermissionsUI();
       showToast('✅ تم تحديث حساب وكلمة مرور المدير');
     }
@@ -2902,6 +3100,7 @@
     };
 
     usersList.push(newEmp);
+    recordAuditEvent('edit', 'تحديث بيانات الموظفين/المدير', 'تم تعديل حسابات أو صلاحيات المستخدمين');
     saveUsersState();
     nameEl.value = '';
     emailEl.value = '';
@@ -2916,6 +3115,7 @@
     if (!emp) return;
     if (!emp.perms) emp.perms = {};
     emp.perms.canViewDebt = !emp.perms.canViewDebt;
+    recordAuditEvent('edit', 'تحديث بيانات الموظفين/المدير', 'تم تعديل حسابات أو صلاحيات المستخدمين');
     saveUsersState();
     renderStaffListUI();
     showToast(emp.perms.canViewDebt ? '✅ تم إظهار ملف الدين للموظف' : '🔒 تم إخفاء ملف الدين عن الموظف');
@@ -2926,6 +3126,7 @@
     const emp = usersList.find(u => u.id === empId && u.role !== 'manager');
     if (!emp) return;
     emp.active = emp.active === false;
+    recordAuditEvent('edit', 'تحديث بيانات الموظفين/المدير', 'تم تعديل حسابات أو صلاحيات المستخدمين');
     saveUsersState();
     renderStaffListUI();
   }
@@ -2936,7 +3137,8 @@
     if (!emp) return;
     showConfirm(`هل تريد حذف حساب الموظف (${emp.name})؟`, '🗑️', () => {
       usersList = usersList.filter(u => u.id !== empId);
-      saveUsersState();
+      recordAuditEvent('edit', 'تحديث بيانات الموظفين/المدير', 'تم تعديل حسابات أو صلاحيات المستخدمين');
+    saveUsersState();
       renderStaffListUI();
     });
   }
@@ -3104,6 +3306,7 @@
       const payload = {
         devices,
         users: usersList,
+        auditLogs,
         deletedDeviceKeys,
         requireLoginOnOpen,
         lastReceiptNum: parseInt(safeGetStorage('dimashqi_last_receipt_num', '999'), 10),
@@ -3173,6 +3376,16 @@
       devices = mergedDevices;
       sanitizeReceiptIds();
 
+      if (Array.isArray(remote.auditLogs)) {
+        const auditMap = new Map();
+        [...auditLogs, ...remote.auditLogs].forEach(item => {
+          if (item && item.id) auditMap.set(item.id, item);
+        });
+        auditLogs = Array.from(auditMap.values()).sort((a, b) => Number(b.ts || 0) - Number(a.ts || 0));
+        pruneOldAuditLogs();
+        safeSetStorage('dimashqi_audit_logs', JSON.stringify(auditLogs));
+        updateAuditBadge();
+      }
       if (Array.isArray(remote.users) && remote.users.length > 0) {
         usersList = remote.users;
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
@@ -3197,6 +3410,7 @@
       }
 
       updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -3295,6 +3509,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
@@ -3942,7 +4157,7 @@
     if (debtTotalLabel) debtTotalLabel.innerText = `${debtCount} ملف`;
 
     const hAllBadge = document.getElementById('homeAllCountBadge');
-    if (hAllBadge) hAllBadge.innerText = totalReceived;
+    if (hAllBadge) hAllBadge.innerText = `${totalReceived} جهاز`;
 
     safeSetStorage('dimashqi_devices', JSON.stringify(devices));
   }
@@ -4372,6 +4587,7 @@
     document.getElementById('homeSection').style.display = 'flex';
     document.getElementById('topSearchContainer').style.display = 'flex';
     updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -4470,6 +4686,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
@@ -4933,6 +5150,7 @@
       matchedDuplicateDevice.updatedAt = Date.now();
 
       updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -5031,6 +5249,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
@@ -5108,6 +5327,7 @@
     });
 
     updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -5206,6 +5426,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
@@ -5655,6 +5876,7 @@
     appendDeviceWorkLog(dev, 'فحص التكلفة');
     dev.updatedAt = Date.now();
     updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -5753,6 +5975,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
@@ -5824,11 +6047,14 @@
       }
       clearFieldError(input);
 
+      const oldCostVal = dev.cost || 'غير محددة';
       dev.cost = val;
       dev.subStage = 'cost_check';
+      recordAuditEvent('cost', 'تعديل / فحص التكلفة', `وصل ${dev.receiptId} (${dev.name}): من (${oldCostVal}) إلى (${val})`, dev.receiptId);
       dev.maintainedBy = getCurrentUser().name;
       dev.updatedAt = Date.now();
       updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -5927,6 +6153,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
@@ -5994,6 +6221,7 @@
     appendDeviceWorkLog(dev, 'قيد الصيانة');
     dev.updatedAt = Date.now();
     updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -6092,6 +6320,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
@@ -6152,6 +6381,7 @@
       devices[devIdx].updatedAt = Date.now();
     }
     updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -6250,6 +6480,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
@@ -6340,8 +6571,14 @@
     const partsReplaced = document.getElementById('closeFilePartsInput').value.trim();
     const finalCost = document.getElementById('closeFileFinalCostInput').value.trim();
 
+    const oldFinalCost = dev.cost || 'غير محددة';
+    const newFinalCost = finalCost || 'تحدد عند التسليم';
+    if (oldFinalCost !== newFinalCost) {
+      recordAuditEvent('cost', 'تعديل التكلفة النهائية', `وصل ${dev.receiptId} (${dev.name}): من (${oldFinalCost}) إلى (${newFinalCost})`, dev.receiptId);
+    }
+    recordAuditEvent('edit', 'انتهاء الصيانة', `وصل ${dev.receiptId} (${dev.name}) • التكلفة: ${newFinalCost}`, dev.receiptId);
     dev.workDone = partsReplaced || 'تمت الصيانة والفحص';
-    dev.cost = finalCost || 'تحدد عند التسليم';
+    dev.cost = newFinalCost;
     dev.status = 'closed';
     dev.subStage = 'closed';
     dev.dateClosed = getCleanDate();
@@ -6351,6 +6588,7 @@
 
     hideCloseFileModal();
     updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -6449,6 +6687,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
@@ -6510,6 +6749,7 @@
       autoSyncOpenFields(devIdx);
     }
     updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -6608,6 +6848,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
@@ -6682,6 +6923,7 @@
       autoSyncOpenFields(devIdx);
     }
     updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -6780,6 +7022,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
@@ -6994,12 +7237,14 @@
 
     dev.status = 'delivered';
     dev.paymentStatus = paymentType === 'debt' ? 'debt' : 'cash';
+    recordAuditEvent('deliver', paymentType === 'debt' ? 'تسليم بالدين' : 'تسليم كاش', `وصل ${dev.receiptId} (${dev.name}) • المبلغ: ${dev.cost || 'غير محدد'}`, dev.receiptId);
     dev.dateDelivered = getCleanDate();
     dev.deliveredBy = getCurrentUser().name;
     appendDeviceWorkLog(dev, paymentType === 'debt' ? 'سلّم الجهاز للزبون (دين)' : 'سلّم الجهاز للزبون (كاش)');
     dev.updatedAt = Date.now();
 
     updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -7098,6 +7343,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
@@ -7161,7 +7407,9 @@
     showConfirm(`هل تم تسديد دين الجهاز رقم ${dev.receiptId} للزبون (${dev.name}) وتحويله إلى كاش؟`, '💵', () => {
       dev.paymentStatus = 'cash';
       dev.updatedAt = Date.now();
+      recordAuditEvent('deliver', 'تسديد دين', `وصل ${dev.receiptId} (${dev.name}) • المبلغ: ${dev.cost || '-'}`, dev.receiptId);
       updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -7260,6 +7508,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
@@ -7530,7 +7779,14 @@
     dev.customerType = normalizeCustomerType(document.getElementById('editCustomerType').value);
     dev.issue = issueEl.value.trim();
     dev.workDone = document.getElementById('editWorkDone').value.trim();
-    dev.cost = document.getElementById('editCost').value.trim();
+    const prevCost = dev.cost || 'غير محددة';
+    const nextCost = document.getElementById('editCost').value.trim();
+    if (prevCost !== (nextCost || 'غير محددة') && prevCost !== nextCost) {
+      recordAuditEvent('cost', 'تعديل الأجور/التكلفة', `وصل ${dev.receiptId} (${dev.name}): من (${prevCost}) إلى (${nextCost || 'فارغ'})`, dev.receiptId);
+    } else {
+      recordAuditEvent('edit', 'تعديل ملف جهاز', `تم تعديل بيانات الوصل ${dev.receiptId} (${dev.name})`, dev.receiptId);
+    }
+    dev.cost = nextCost;
     dev.status = document.getElementById('editStatus').value;
     dev.paymentStatus = dev.status === 'delivered' ? document.getElementById('editPaymentStatus').value : '';
     dev.updatedAt = Date.now();
@@ -7542,6 +7798,7 @@
     safeSetStorage('dimashqi_devices', JSON.stringify(devices));
 
     updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -7640,6 +7897,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
@@ -7714,8 +7972,10 @@
         safeSetStorage('dimashqi_deleted_keys', JSON.stringify(deletedDeviceKeys));
       }
     }
+    recordAuditEvent('delete', 'حذف ملف جهاز', `تم حذف الوصل ${removed.receiptId} • الزبون: ${removed.name || '-'} • الجهاز: ${removed.deviceType || '-'} • التكلفة: ${removed.cost || '-'}`, removed.receiptId);
     devices.splice(devIdx, 1);
     updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -7814,6 +8074,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
@@ -7981,6 +8242,7 @@
         }
         sanitizeReceiptIds();
         updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -8079,6 +8341,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
@@ -8135,6 +8398,7 @@
   }
 
   updateCounter();
+  updateAuditBadge();
   runDaily9PmBackupIfDue();
 
   /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
@@ -8233,6 +8497,7 @@
       }
       sanitizeReceiptIds();
       updateCounter();
+  updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
       refreshActiveViews();
