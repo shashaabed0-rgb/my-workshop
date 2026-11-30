@@ -2102,6 +2102,38 @@
     .device-card.card-debt { border-color: #e11d48; box-shadow: 0 3px 10px rgba(225, 29, 72, 0.1); }
     .card-debt .card-collapsed-bar { background: linear-gradient(135deg, #ffffff 0%, #fff1f2 100%); }
 
+
+    .approval-alert-banner {
+      display: none;
+      margin: 8px 12px 0 12px;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .approval-alert-banner.open { display: flex; }
+    .badge-approved {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .device-card.card-approved {
+      border-color: #10b981 !important;
+      box-shadow: 0 3px 12px rgba(16, 185, 129, 0.16);
+    }
+
   </style>
 </head>
 <body>
@@ -2160,6 +2192,7 @@
   </div>
 
   <div class="toast-banner" id="toastBanner"></div>
+  <div class="approval-alert-banner" id="approvalAlertBanner"><span id="approvalAlertText"></span><button type="button" style="background:rgba(255,255,255,0.22);border:none;color:#fff;border-radius:8px;padding:4px 9px;font-weight:900;cursor:pointer;" onclick="event.stopPropagation(); document.getElementById('approvalAlertBanner').classList.remove('open')">✕</button></div>
 
   <div class="scanner-modal-overlay" id="scannerModal">
     <div class="scanner-center-box">
@@ -2241,7 +2274,7 @@
 
     <button type="button" class="sidebar-direct-btn" onclick="openAboutModal(); toggleSidebar();">
       <span class="drawer-header-right"><span class="drawer-icon">ℹ️</span><span>حول التطبيق</span></span>
-      <span style="font-size:11px; font-weight:800; color:#64748b;">v0.4.0</span>
+      <span style="font-size:11px; font-weight:800; color:#64748b;">v0.5.0</span>
     </button>
 
     <div class="sidebar-group-label" id="sidebarAdminGroupLabel">الإدارة والضبط</div>
@@ -2272,7 +2305,7 @@
       </div>
       <div style="text-align:center; padding:6px 0;">
         <div style="font-size:17px; font-weight:900; color:var(--accent-dark);">مركز الدمشقي للصيانة</div>
-        <div style="font-size:12.5px; font-weight:800; color:#64748b; margin-top:2px;">الإصدار v0.4.0</div>
+        <div style="font-size:12.5px; font-weight:800; color:#64748b; margin-top:2px;">الإصدار v0.5.0</div>
       </div>
       <div class="delivery-summary-box" style="font-size:12.5px; line-height:1.8;">
         <strong>أبرز الميزات:</strong><br>
@@ -4237,21 +4270,55 @@
     if (Array.isArray(arr)) arr.forEach(x => notifiedApprovalSet.add(String(x)));
   } catch (e) {}
 
+  async function triggerApprovalDeviceNotification(title, body) {
+    try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) {}
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.14);
+    } catch (e) {}
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.ready;
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, {
+              body,
+              icon: './icon-192.png',
+              badge: './icon-192.png',
+              tag: 'dimashqi-approval-' + Date.now(),
+              vibrate: [150, 80, 150]
+            });
+            return;
+          }
+        }
+        new Notification(title, { body, icon: './icon-192.png' });
+      }
+    } catch (e) {}
+  }
+
   function checkCustomerApprovalsAndNotify() {
     let changed = false;
-    devices.forEach(d => {
+    devices.forEach((d, idx) => {
       if (d.customerApproved && d.customerApprovedAt) {
         const key = `${d.receiptId}_${d.customerApprovedAt}`;
         if (!notifiedApprovalSet.has(key)) {
           notifiedApprovalSet.add(key);
           changed = true;
-          const msg = `وافق ${d.name} على تكلفة الوصل #${d.receiptId} — بدء الصيانة${d.customerNote ? ' (' + d.customerNote + ')' : ''}`;
+          const msg = `وافق ${d.name} على تكلفة الوصل #${d.receiptId}${d.customerNote ? ' — ' + d.customerNote : ''}`;
           showToast('✅ ' + msg);
-          try {
-            if ('Notification' in window && Notification.permission === 'granted') {
-              new Notification('موافقة على الصيانة', { body: msg });
-            }
-          } catch (e) {}
+          const banner = document.getElementById('approvalAlertBanner');
+          const bannerTxt = document.getElementById('approvalAlertText');
+          if (banner && bannerTxt) {
+            bannerTxt.innerText = '✓ ' + msg + ' (اضغط للعرض)';
+            banner.classList.add('open');
+            banner.onclick = () => {
+              banner.classList.remove('open');
+              if (hasPermission('canMaintain')) jumpToDevice('openFileSection', idx);
+            };
+          }
+          triggerApprovalDeviceNotification('موافقة الزبون على الصيانة', msg);
         }
       }
     });
@@ -4659,10 +4726,10 @@
     const canShare = hasPermission('canShareReport');
     const card = document.createElement('div');
     card.id = `${mode}Card_${idx}`;
-    card.className = `device-card ${theme.cardClass} ${isExpanded ? 'expanded' : ''}`;
+    card.className = `device-card ${theme.cardClass} ${(d.customerApproved && d.status === 'open') ? 'card-approved' : ''} ${isExpanded ? 'expanded' : ''}`;
 
     const returnTxt = d.isReturn ? `<span class="return-text-plain">(مرتجع ${d.returnCount || 1})</span>` : '';
-    const custBadge = d.customerType === 'فني' ? '<span class="badge-tech">فني</span>' : '';
+    const custBadge = (d.customerType === 'فني' ? '<span class="badge-tech">فني</span>' : '') + ((d.customerApproved && d.status === 'open') ? ' <span class="badge-approved">✓ موافقة الزبون</span>' : '');
 
     const headerHtml = `
       <div class="card-collapsed-bar" onclick="toggleCardAccordion(this)">
@@ -5448,6 +5515,15 @@
       }, 250);
     }
   });
+
+
+  document.addEventListener('click', () => {
+    try {
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+    } catch (e) {}
+  }, { once: true });
 
   window.addEventListener('DOMContentLoaded', () => {
     applyAppThemeMode();
