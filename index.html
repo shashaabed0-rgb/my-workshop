@@ -2123,7 +2123,56 @@
   </div>
 
   
-  <div class="modal-overlay" id="editDeviceModal">
+    <div class="modal-overlay" id="editEmployeeModal">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>✏️ تعديل بيانات وصلاحيات الموظف</span>
+        <button class="menu-btn" onclick="closeEditEmployeeModal()">✕</button>
+      </div>
+      <input type="hidden" id="editEmpId">
+
+      <div class="form-group">
+        <label>اسم الموظف</label>
+        <input type="text" id="editEmpName" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>إيميل الدخول</label>
+        <input type="email" id="editEmpEmail" style="direction:ltr; text-align:left;" autocomplete="off">
+      </div>
+      <div class="actions-row">
+        <div class="form-group">
+          <label>المسمى</label>
+          <input type="text" id="editEmpTitle" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <div class="login-pass-wrap">
+            <input type="text" id="editEmpPin" class="masked-secret-input" style="direction:ltr; text-align:left;" autocomplete="off">
+            <button type="button" class="toggle-pass-btn" onclick="toggleSecretVisibility('editEmpPin', this)">👁️</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>الصلاحيات الممنوحة:</label>
+        <div class="perm-check-grid">
+          <label class="perm-check-label"><input type="checkbox" id="editPerm_receive"> استلام أجهزة</label>
+          <label class="perm-check-label"><input type="checkbox" id="editPerm_maintain"> صيانة وتعديل حالة</label>
+          <label class="perm-check-label"><input type="checkbox" id="editPerm_deliver"> تسليم أجهزة</label>
+          <label class="perm-check-label"><input type="checkbox" id="editPerm_edit"> تعديل الملفات</label>
+          <label class="perm-check-label"><input type="checkbox" id="editPerm_delete"> حذف الملفات</label>
+          <label class="perm-check-label"><input type="checkbox" id="editPerm_debt"> عرض ملفات الدين</label>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn-success" onclick="saveEditedEmployee()">💾 حفظ التعديلات</button>
+        <button type="button" class="btn-share" onclick="closeEditEmployeeModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+<div class="modal-overlay" id="editDeviceModal">
     <div class="modal-box">
       <div class="modal-title">
         <span>تعديل ملف رقم <span id="editReceiptLabel" style="color:var(--accent-dark); font-weight:900;"></span></span>
@@ -3270,6 +3319,73 @@
     showToast(emp.perms.canViewDebt ? '✅ تم إظهار ملف الدين للموظف' : '🔒 تم إخفاء ملف الدين عن الموظف');
   }
 
+  function openEditEmployeeModal(empId) {
+    if (!isManager()) return;
+    const emp = usersList.find(u => u.id === empId && u.role !== 'manager');
+    if (!emp) return;
+    clearAllErrorsIn(document.getElementById('editEmployeeModal'));
+    const p = emp.perms || {};
+    document.getElementById('editEmpId').value = emp.id;
+    document.getElementById('editEmpName').value = emp.name || '';
+    document.getElementById('editEmpEmail').value = emp.email || '';
+    document.getElementById('editEmpTitle').value = emp.title || 'فني صيانة';
+    document.getElementById('editEmpPin').value = emp.pin || '';
+    document.getElementById('editPerm_receive').checked = !!p.canReceive;
+    document.getElementById('editPerm_maintain').checked = !!p.canMaintain;
+    document.getElementById('editPerm_deliver').checked = !!p.canDeliver;
+    document.getElementById('editPerm_edit').checked = !!p.canEdit;
+    document.getElementById('editPerm_delete').checked = !!p.canDelete;
+    document.getElementById('editPerm_debt').checked = !!p.canViewDebt;
+    document.getElementById('editEmployeeModal').classList.add('open');
+  }
+
+  function closeEditEmployeeModal() {
+    document.getElementById('editEmployeeModal').classList.remove('open');
+  }
+
+  function saveEditedEmployee() {
+    if (!isManager()) return;
+    const empId = document.getElementById('editEmpId').value;
+    const emp = usersList.find(u => u.id === empId && u.role !== 'manager');
+    if (!emp) return;
+
+    const nameEl = document.getElementById('editEmpName');
+    const emailEl = document.getElementById('editEmpEmail');
+    const titleEl = document.getElementById('editEmpTitle');
+    const pinEl = document.getElementById('editEmpPin');
+
+    const name = nameEl.value.trim();
+    const email = emailEl.value.trim();
+    const title = titleEl.value.trim() || 'فني صيانة';
+    const pin = pinEl.value.trim();
+
+    if (!name) { showFieldError(nameEl, '⚠️ اكتب اسم الموظف'); return; }
+    clearFieldError(nameEl);
+    if (!email) { showFieldError(emailEl, '⚠️ اكتب إيميل الدخول'); return; }
+    clearFieldError(emailEl);
+    if (!pin) { showFieldError(pinEl, '⚠️ اكتب كلمة المرور'); return; }
+    clearFieldError(pinEl);
+
+    emp.name = name;
+    emp.email = email;
+    emp.title = title;
+    emp.pin = pin;
+    emp.perms = {
+      canReceive: document.getElementById('editPerm_receive').checked,
+      canMaintain: document.getElementById('editPerm_maintain').checked,
+      canDeliver: document.getElementById('editPerm_deliver').checked,
+      canEdit: document.getElementById('editPerm_edit').checked,
+      canDelete: document.getElementById('editPerm_delete').checked,
+      canViewDebt: document.getElementById('editPerm_debt').checked
+    };
+
+    recordAuditEvent('edit', 'تعديل موظف', `تم تعديل صلاحيات وبيانات الموظف (${emp.name})`);
+    saveUsersState();
+    closeEditEmployeeModal();
+    renderStaffListUI();
+    showToast(`✅ تم تحديث بيانات وصلاحيات (${emp.name})`);
+  }
+
   function toggleEmployeeActive(empId) {
     if (!isManager()) return;
     const emp = usersList.find(u => u.id === empId && u.role !== 'manager');
@@ -3329,18 +3445,16 @@
       const card = document.createElement('div');
       card.className = 'staff-card-item';
       card.innerHTML = `
-        <div class="staff-card-top">
-          <div>
-            <div style="font-size:13.5px; font-weight:900; color:#0f172a;">🔧 ${emp.name} ${emp.active === false ? '<span style="color:#dc2626;">(معطّل)</span>' : ''}</div>
-            <div style="font-size:11.5px; font-weight:700; color:#475569;">${emp.email || emp.name} • ${emp.title || 'فني'} • كلمة المرور: <span style="direction:ltr;">${emp.pin}</span></div>
-          </div>
-          <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 8px; font-size:11px;" onclick="toggleEmployeeDebtPerm('${emp.id}')">${p.canViewDebt ? '📒 إخفاء الدين' : '📒 إظهار الدين'}</button>
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 8px; font-size:11px;" onclick="toggleEmployeeActive('${emp.id}')">${emp.active === false ? 'تفعيل' : 'تعطيل'}</button>
-            <button type="button" class="btn-mini-del" style="padding:5px 8px; font-size:11px;" onclick="deleteEmployee('${emp.id}')">🗑️</button>
-          </div>
+        <div>
+          <div style="font-size:13.5px; font-weight:900; color:#0f172a;">🔧 ${escHtml(emp.name)} ${emp.active === false ? '<span style="color:#dc2626;">(معطّل)</span>' : ''}</div>
+          <div style="font-size:11.5px; font-weight:700; color:#475569; word-break:break-word;">${escHtml(emp.email || emp.name)} • ${escHtml(emp.title || 'فني')}</div>
         </div>
         <div class="perm-chips-row">${permBadges || '<span style="font-size:11px; color:#64748b;">بدون صلاحيات</span>'}</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:6px; margin-top:2px;">
+          <button type="button" class="btn-edit" style="padding:7px 8px; font-size:12px;" onclick="openEditEmployeeModal('${emp.id}')">✏️ تعديل الصلاحيات</button>
+          <button type="button" class="btn-edit" style="padding:7px 8px; font-size:12px;" onclick="toggleEmployeeActive('${emp.id}')">${emp.active === false ? '✅ تفعيل' : '⏸️ تعطيل'}</button>
+          <button type="button" class="btn-mini-del" style="padding:7px 10px; font-size:12px;" onclick="deleteEmployee('${emp.id}')">🗑️</button>
+        </div>
       `;
       container.appendChild(card);
     });
