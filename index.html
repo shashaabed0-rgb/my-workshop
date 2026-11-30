@@ -1937,10 +1937,15 @@
   <div class="scanner-modal-overlay" id="scannerModal">
     <div class="scanner-center-box">
       <div class="scanner-header">
-        <span style="font-size:14px; font-weight:800; color:var(--accent-dark);">وجّه الكاميرا نحو الباركود أو الكود الطويل</span>
-        <button class="btn-danger" style="width:auto; padding:4px 10px;" onclick="stopScan()">إغلاق ✕</button>
+        <span style="font-size:14px; font-weight:800; color:var(--accent-dark);">وجّه الكاميرا نحو الباركود</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="scannerTorchBtn" class="btn-edit" style="display:none; width:auto; padding:4px 10px;" onclick="toggleScannerTorch()">🔦 فلاش</button>
+          <button type="button" class="btn-danger" style="width:auto; padding:4px 10px;" onclick="stopScan()">إغلاق ✕</button>
+        </div>
       </div>
-      <div id="qr-reader"></div>
+      <div id="qr-reader" style="position:relative;">
+        <video id="nativeScanVideo" playsinline autoplay muted style="display:none; width:100%; height:240px; object-fit:cover; border-radius:10px;"></video>
+      </div>
       <div class="scanner-hint" id="scannerStatusText">جاري قراءة الكود بسرعة عالية...</div>
     </div>
   </div>
@@ -4591,30 +4596,138 @@
     try { await navigator.clipboard.writeText(txt); showToast('📋 تم نسخ التقرير'); } catch (e) {}
   }
 
-  /* ماسح الباركود السريع */
+  /* ماسح الباركود فائق السرعة (Native Hardware BarcodeDetector + Fallback) */
+  let nativeStream = null;
+  let nativeScanActive = false;
+  let nativeRafId = null;
+  let scannerTorchOn = false;
+
+  async function toggleScannerTorch() {
+    if (!nativeStream) return;
+    const track = nativeStream.getVideoTracks()[0];
+    if (!track) return;
+    try {
+      scannerTorchOn = !scannerTorchOn;
+      await track.applyConstraints({ advanced: [{ torch: scannerTorchOn }] });
+      const tb = document.getElementById('scannerTorchBtn');
+      if (tb) tb.innerText = scannerTorchOn ? '🔦 إطفاء' : '🔦 فلاش';
+    } catch (e) {}
+  }
+
+  function playScanFeedback() {
+    try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(920, ctx.currentTime);
+      osc.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.07);
+    } catch (e) {}
+  }
+
   async function startScan(targetId, cb) {
-    const modal = document.getElementById('scannerModal'), st = document.getElementById('scannerStatusText');
-    modal.classList.add('open'); st.innerText = 'جاري تشغيل الكاميرا...';
-    if (typeof Html5Qrcode === 'undefined') { st.innerText = 'مكتبة الكاميرا غير متوفرة'; return; }
-    if (html5QrCode) { try { await html5QrCode.stop(); } catch (e) {} html5QrCode = null; }
-    html5QrCode = new Html5Qrcode('qr-reader', { experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
-    const cfg = {
-      fps: 60,
-      qrbox: (w, h) => ({ width: Math.max(220, Math.floor(w * 0.92)), height: Math.max(120, Math.floor(h * 0.52)) }),
-      videoConstraints: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 }, focusMode: 'continuous' },
-      disableFlip: false
-    };
-    const onOk = (txt) => {
-      document.getElementById(targetId).value = txt;
+    await stopScan();
+    const modal = document.getElementById('scannerModal');
+    const st = document.getElementById('scannerStatusText');
+    const vid = document.getElementById('nativeScanVideo');
+    const torchBtn = document.getElementById('scannerTorchBtn');
+    modal.classList.add('open');
+    st.innerText = 'جاري تشغيل الكاميرا فائقة السرعة...';
+    if (torchBtn) torchBtn.style.display = 'none';
+    scannerTorchOn = false;
+
+    const finishScan = (txt) => {
+      playScanFeedback();
+      const inp = document.getElementById(targetId);
+      if (inp) inp.value = txt;
       stopScan();
       if (cb) cb();
     };
-    try { await html5QrCode.start({ facingMode: 'environment' }, cfg, onOk, () => {}); }
-    catch (e) { st.innerText = 'تعذر تشغيل الكاميرا، تأكد من منح الإذن.'; }
+
+    // المحرك السريع المدمج بالهاردوير (Chrome Android)
+    if ('BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        let formats = ['code_128','code_39','code_93','codabar','ean_13','ean_8','itf','upc_a','upc_e','qr_code','data_matrix','pdf417','aztec'];
+        if (typeof BarcodeDetector.getSupportedFormats === 'function') {
+          const sup = await BarcodeDetector.getSupportedFormats();
+          if (Array.isArray(sup) && sup.length > 0) formats = sup;
+        }
+        const detector = new BarcodeDetector({ formats });
+        nativeStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          },
+          audio: false
+        });
+        vid.srcObject = nativeStream;
+        vid.style.display = 'block';
+        await vid.play();
+
+        const track = nativeStream.getVideoTracks()[0];
+        if (track) {
+          const caps = track.getCapabilities ? track.getCapabilities() : {};
+          if (caps.focusMode && caps.focusMode.includes('continuous')) {
+            track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+          }
+          if (caps.torch && torchBtn) torchBtn.style.display = 'inline-block';
+        }
+
+        st.innerText = 'وجّه الكاميرا نحو الباركود (قراءة فورية)';
+        nativeScanActive = true;
+
+        const scanLoop = async () => {
+          if (!nativeScanActive) return;
+          if (vid.readyState >= 2) {
+            try {
+              const codes = await detector.detect(vid);
+              if (codes && codes.length > 0 && codes[0].rawValue) {
+                finishScan(codes[0].rawValue);
+                return;
+              }
+            } catch (e) {}
+          }
+          nativeRafId = requestAnimationFrame(scanLoop);
+        };
+        nativeRafId = requestAnimationFrame(scanLoop);
+        return;
+      } catch (err) {
+        if (vid) vid.style.display = 'none';
+        if (nativeStream) { nativeStream.getTracks().forEach(t => t.stop()); nativeStream = null; }
+      }
+    }
+
+    // المحرك الاحتياطي للمتصفحات الأخرى (iOS / القديمة)
+    if (vid) vid.style.display = 'none';
+    if (typeof Html5Qrcode === 'undefined') { st.innerText = 'مكتبة الكاميرا غير متوفرة'; return; }
+    html5QrCode = new Html5Qrcode('qr-reader', { experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
+    const cfg = {
+      fps: 60,
+      videoConstraints: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+      disableFlip: false
+    };
+    try {
+      st.innerText = 'وجّه الكاميرا نحو الباركود...';
+      await html5QrCode.start({ facingMode: 'environment' }, cfg, finishScan, () => {});
+    } catch (e) {
+      st.innerText = 'تعذر تشغيل الكاميرا، تأكد من منح الإذن.';
+    }
   }
-  function stopScan() {
+
+  async function stopScan() {
+    nativeScanActive = false;
+    if (nativeRafId) { cancelAnimationFrame(nativeRafId); nativeRafId = null; }
+    const vid = document.getElementById('nativeScanVideo');
+    if (vid) { vid.pause(); vid.srcObject = null; vid.style.display = 'none'; }
+    if (nativeStream) {
+      try { nativeStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+      nativeStream = null;
+    }
     document.getElementById('scannerModal').classList.remove('open');
-    if (html5QrCode) html5QrCode.stop().then(() => { html5QrCode = null; }).catch(() => { html5QrCode = null; });
+    if (html5QrCode) {
+      try { await html5QrCode.stop(); } catch (e) {}
+      html5QrCode = null;
+    }
   }
 
   /* PWA & التهيئة الأولية */
