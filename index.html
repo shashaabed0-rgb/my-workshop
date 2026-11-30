@@ -2816,6 +2816,11 @@
             <label for="wa_showStatus" class="wa-static-label">إظهار حالة الجهاز أسفل التقرير</label>
           </div>
 
+          <div class="wa-field-row" id="waRow_showTrackLink">
+            <label class="wa-check-wrap"><input type="checkbox" id="wa_showTrackLink" onchange="handleWaSettingChange()"></label>
+            <label for="wa_showTrackLink" class="wa-static-label">إرفاق رابط ورمز متابعة الجهاز للزبون</label>
+          </div>
+
           <div class="wa-field-row" id="waRow_showFooter" style="flex-direction:column; align-items:stretch; gap:6px;">
             <div style="display:flex; align-items:center; gap:8px;">
               <label class="wa-check-wrap">
@@ -2922,7 +2927,7 @@
     labelDeviceType: 'نوع الجهاز', showBarcode: false, labelBarcode: 'باركود الجهاز',
     showIssue: true, labelIssue: 'العطل', showWorkDone: true,
     labelWorkDone: 'القطع المستبدلة / الصيانة', showCost: true, labelCost: 'التكلفة',
-    showStatus: true, showFooter: false, footerText: 'شكراً لتعاملكم مع مركز الدمشقي للصيانة'
+    showStatus: true, showTrackLink: true, showFooter: false, footerText: 'شكراً لتعاملكم مع مركز الدمشقي للصيانة'
   };
 
   let devices = [];
@@ -3870,7 +3875,7 @@
   function loadWaSettingsUI() {
     loadWhatsAppAppTypeUI();
     const cfg = getWaReportConfig();
-    ['showTitle','showReceiptId','showName','showCustomerType','showDateIn','showDeviceType','showBarcode','showIssue','showWorkDone','showCost','showStatus','showFooter'].forEach(k => {
+    ['showTitle','showReceiptId','showName','showCustomerType','showDateIn','showDeviceType','showBarcode','showIssue','showWorkDone','showCost','showStatus','showTrackLink','showFooter'].forEach(k => {
       const el = document.getElementById('wa_' + k); if (el) el.checked = !!cfg[k];
       const row = document.getElementById('waRow_' + k); if (row) row.classList.toggle('active-row', !!cfg[k]);
     });
@@ -3892,7 +3897,7 @@
       showIssue: g('wa_showIssue').checked, labelIssue: g('wa_labelIssue').value.trim() || DEFAULT_WA_CONFIG.labelIssue,
       showWorkDone: g('wa_showWorkDone').checked, labelWorkDone: g('wa_labelWorkDone').value.trim() || DEFAULT_WA_CONFIG.labelWorkDone,
       showCost: g('wa_showCost').checked, labelCost: g('wa_labelCost').value.trim() || DEFAULT_WA_CONFIG.labelCost,
-      showStatus: g('wa_showStatus').checked, showFooter: g('wa_showFooter').checked,
+      showStatus: g('wa_showStatus').checked, showTrackLink: g('wa_showTrackLink').checked, showFooter: g('wa_showFooter').checked,
       footerText: g('wa_footerText').value.trim()
     };
   }
@@ -4007,6 +4012,13 @@
     document.getElementById('btnTechCust').className = norm === 'فني' ? 'type-btn active-tech' : 'type-btn';
   }
 
+  function generateTrackCode() {
+    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const ch = letters.charAt(Math.floor(Math.random() * letters.length));
+    const nums = String(Math.floor(100000 + Math.random() * 900000));
+    return ch + nums;
+  }
+
   function getNextReceiptNumber() {
     let maxN = parseInt(safeGetStorage('dimashqi_last_receipt_num', '999'), 10);
     devices.forEach(d => { const n = parseInt(String(d.receiptId).replace(/[^0-9]/g, ''), 10); if (!isNaN(n) && n > maxN) maxN = n; });
@@ -4024,6 +4036,7 @@
       d.customerType = normalizeCustomerType(d.customerType);
       if (!d.status) d.status = 'open';
       if (typeof d.paymentStatus === 'undefined') d.paymentStatus = '';
+      if (!d.trackCode) d.trackCode = generateTrackCode();
       if (!d.updatedAt) d.updatedAt = Date.now();
     });
     safeSetStorage('dimashqi_last_receipt_num', String(maxN));
@@ -4367,7 +4380,7 @@
       devices.unshift({
         receiptId, barcode, name, phone, deviceType, customerType, issue,
         workDone: '', cost: '', isReturn: false, returnCount: 0, historyLog: compiledBarcodeHistory,
-        status: 'open', subStage: '', paymentStatus: '', dateIn: getCleanDate(), receivedBy: actor,
+        trackCode: generateTrackCode(), status: 'open', subStage: '', paymentStatus: '', dateIn: getCleanDate(), receivedBy: actor,
         workLog: [{ user: actor, action: 'استلم الجهاز', date: getCleanDate(), time: new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }) }],
         updatedAt: Date.now()
       });
@@ -4454,6 +4467,7 @@
         <div class="deliver-summary-tile cost-tile"><span class="deliver-tile-label">التكلفة</span><span class="deliver-tile-val" id="costValueText_${idx}">${escHtml(d.cost || 'غير محددة')}</span></div>
         ${d.dateClosed ? `<div class="deliver-summary-tile"><span class="deliver-tile-label">انتهاء الصيانة</span><span class="deliver-tile-val date-text">${escHtml(d.dateClosed)}</span></div>` : ''}
         ${d.dateDelivered ? `<div class="deliver-summary-tile"><span class="deliver-tile-label">تاريخ التسليم</span><span class="deliver-tile-val date-text">${escHtml(d.dateDelivered)}</span></div>` : ''}
+        ${d.trackCode ? `<div class="deliver-summary-tile"><span class="deliver-tile-label">رمز المتابعة</span><span class="deliver-tile-val" style="direction:ltr;text-align:right;color:#0369a1;">${escHtml(d.trackCode)}</span></div>` : ''}
         ${d.barcode ? `<div class="deliver-summary-tile"><span class="deliver-tile-label">الباركود</span><span class="deliver-tile-val" style="direction:ltr;text-align:right;">${escHtml(d.barcode)}</span></div>` : ''}
       </div>`;
 
@@ -4784,6 +4798,12 @@
       else if (dev.status === 'delivered') lines.push('*الحالة: تم تسليم الجهاز للزبون بنجاح.*');
       else if (dev.status === 'closed' || isReady) lines.push('*الحالة: الجهاز جاهز، تفضل بالاستلام.*');
       else lines.push('*الحالة: الجهاز قيد الفحص والصيانة.*');
+    }
+    if (cfg.showTrackLink && dev.trackCode) {
+      const basePath = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin.startsWith('http'))
+        ? (window.location.origin + window.location.pathname.replace(/[^/]*$/, ''))
+        : 'https://shashaabed0-rgb.github.io/my-workshop/';
+      lines.push(`🔍 *متابعة حالة جهازك:*\n${basePath}track.html?c=${dev.trackCode}\n*رمز المتابعة:* ${dev.trackCode}`);
     }
     if (cfg.showFooter && cfg.footerText) lines.push(cfg.footerText);
     return lines.join('\n');
