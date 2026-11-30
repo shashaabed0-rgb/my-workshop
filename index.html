@@ -1949,12 +1949,9 @@
       <div id="nameSuggestionsBox" class="name-suggestions-box"></div>
 
       <div class="form-group">
-        <label>اختر الجهاز</label>
-        <div id="receiveDeviceTypeButtons" class="device-types-grid"></div>
-        <div id="deviceDetailInputWrap" class="device-detail-wrap">
-          <span class="device-detail-label" id="deviceDetailLabel">استطاعة الجهاز أو الماركة:</span>
-          <input type="text" id="deviceDetailInput" placeholder="اكتب الاستطاعة أو الماركة...">
-        </div>
+        <label>نوع الجهاز</label>
+        <input type="text" id="deviceTypeInput" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اكتب نوع الجهاز (مثال: انفرتر 5KW)..." oninput="handleDeviceTypeKeywordInput(this.value)" onfocus="handleDeviceTypeKeywordInput(this.value)">
+        <div id="deviceTypeSuggestionsBox" class="name-suggestions-box"></div>
       </div>
 
       <div class="form-group">
@@ -2128,11 +2125,11 @@
     <!-- درج أزرار أنواع الأجهزة -->
     <div class="settings-drawer types-drawer" id="settingsDrawerDeviceTypes">
       <button type="button" class="settings-drawer-header" onclick="toggleSettingsDrawer('settingsDrawerDeviceTypes')">
-        <span>🎛️ أزرار أنواع الأجهزة</span>
+        <span>🏷️ الكلمات المفتاحية لأنواع الأجهزة</span>
         <span class="settings-drawer-arrow">▼</span>
       </button>
       <div class="settings-drawer-body">
-        <div class="settings-sub-hint">عدّل اسم أي زر، احذفه، أو أضف أزراراً جديدة تظهر في صفحة استلام الجهاز:</div>
+        <div class="settings-sub-hint">عدّل الكلمات المفتاحية التي تظهر كاقتراحات تلقائية عند كتابة نوع الجهاز:</div>
 
         <div id="settingsDeviceTypesList" class="device-types-manage-list"></div>
 
@@ -2438,7 +2435,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
   } catch (e) { deletedDeviceKeys = []; }
 
   let currentUserId = safeGetStorage('dimashqi_current_user_id', 'manager_1');
-  let isAuthenticatedSession = false;
+  let isAuthenticatedSession = safeGetStorage('dimashqi_is_logged_in', 'false') === 'true';
   let requireLoginOnOpen = true;
   let selectedAuthUserId = currentUserId;
   let lastSyncedRemoteUpdatedAt = 0;
@@ -2604,6 +2601,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
 
   function showLoginPage() {
     isAuthenticatedSession = false;
+    safeSetStorage('dimashqi_is_logged_in', 'false');
     const lp = document.getElementById('loginPage');
     if (!lp) return;
     document.getElementById('loginErrorMsg').style.display = 'none';
@@ -2626,13 +2624,21 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
 
   function hideLoginPage() {
     isAuthenticatedSession = true;
+    safeSetStorage('dimashqi_is_logged_in', 'true');
     const lp = document.getElementById('loginPage');
     if (lp) lp.classList.add('hidden');
   }
 
   function logoutToLoginPage() {
     showConfirm('هل تريد تسجيل الخروج والعودة لشاشة الدخول؟', '🚪', () => {
+      const savedLoggedIn = safeGetStorage('dimashqi_is_logged_in', 'false') === 'true';
+    const activeUserExists = usersList.some(u => u.id === currentUserId && u.active !== false);
+    if (savedLoggedIn && activeUserExists) {
+      hideLoginPage();
+      applyUserPermissionsUI();
+    } else {
       showLoginPage();
+    }
     });
   }
 
@@ -3175,7 +3181,14 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       syncWithCloudNow(false);
     }
 
-    showLoginPage();
+    const savedLoggedIn = safeGetStorage('dimashqi_is_logged_in', 'false') === 'true';
+    const activeUserExists = usersList.some(u => u.id === currentUserId && u.active !== false);
+    if (savedLoggedIn && activeUserExists) {
+      hideLoginPage();
+      applyUserPermissionsUI();
+    } else {
+      showLoginPage();
+    }
 
     document.addEventListener('input', (e) => {
       if (e.target && e.target.classList && e.target.classList.contains('field-error')) {
@@ -3237,80 +3250,68 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
   }
 
   function renderReceiveDeviceTypeButtons() {
-    const container = document.getElementById('receiveDeviceTypeButtons');
-    if (!container) return;
-    const list = getDeviceTypesList();
-    container.innerHTML = '';
-
-    list.forEach(typeName => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `device-type-chip-btn ${selectedReceiveDeviceCategory === typeName ? 'active-device-type' : ''}`;
-      btn.innerText = typeName;
-      btn.onclick = () => selectReceiveDeviceType(typeName, null, true);
-      container.appendChild(btn);
-    });
+    // لم تعد أزرار الاختيار مستخدمة؛ الكلمات المفتاحية تُقرأ مباشرة عند الكتابة
   }
 
-  function selectReceiveDeviceType(typeName, prefillDetail = null, autoFocus = true) {
-    selectedReceiveDeviceCategory = typeName || '';
-    renderReceiveDeviceTypeButtons();
-    clearFieldError(document.getElementById('receiveDeviceTypeButtons'));
+  function handleDeviceTypeKeywordInput(val) {
+    const box = document.getElementById('deviceTypeSuggestionsBox');
+    const input = document.getElementById('deviceTypeInput');
+    if (!box || !input) return;
 
-    const wrap = document.getElementById('deviceDetailInputWrap');
-    const label = document.getElementById('deviceDetailLabel');
-    const input = document.getElementById('deviceDetailInput');
+    const normVal = normalizeSearchText(val);
+    const keywords = getDeviceTypesList();
 
-    if (selectedReceiveDeviceCategory) {
-      wrap.classList.add('open');
-      label.innerText = `استطاعة أو ماركة (${selectedReceiveDeviceCategory}):`;
-      if (prefillDetail !== null) {
-        input.value = prefillDetail;
-      }
-      if (autoFocus) {
-        setTimeout(() => input.focus(), 50);
-      }
-    } else {
-      wrap.classList.remove('open');
-      input.value = '';
-    }
-  }
+    // إظهار الكلمات المفتاحية المطابقة أو جميعها عند التركيز إذا كان الحقل فارغاً
+    const matched = normVal
+      ? keywords.filter(k => normalizeSearchText(k).includes(normVal) && normalizeSearchText(k) !== normVal)
+      : keywords;
 
-  function setReceiveDeviceTypeFromFullString(fullStr) {
-    const text = String(fullStr || '').trim();
-    if (!text) {
-      selectReceiveDeviceType('', '', false);
+    box.innerHTML = '';
+    if (matched.length === 0) {
+      box.style.display = 'none';
       return;
     }
 
-    const list = getDeviceTypesList();
-    const matched = list.find(t => text === t || text.startsWith(t + ' - ') || text.startsWith(t + ' '));
-    if (matched) {
-      let detail = text.slice(matched.length).trim();
-      if (detail.startsWith('-')) detail = detail.slice(1).trim();
-      selectReceiveDeviceType(matched, detail, false);
-    } else {
-      selectedReceiveDeviceCategory = '';
-      renderReceiveDeviceTypeButtons();
-      clearFieldError(document.getElementById('receiveDeviceTypeButtons'));
-      const wrap = document.getElementById('deviceDetailInputWrap');
-      const label = document.getElementById('deviceDetailLabel');
-      const input = document.getElementById('deviceDetailInput');
-      wrap.classList.add('open');
-      label.innerText = 'نوع الجهاز / الاستطاعة أو الماركة:';
-      input.value = text;
+    matched.forEach(kw => {
+      const item = document.createElement('div');
+      item.className = 'name-suggestion-item';
+      item.innerHTML = `
+        <span>🏷️ ${kw}</span>
+        <span style="font-size:11.5px; color:#0369a1;">اختر وأكمل ◀</span>
+      `;
+      item.onmousedown = (e) => {
+        e.preventDefault();
+        input.value = kw + ' ';
+        clearFieldError(input);
+        box.style.display = 'none';
+        setTimeout(() => input.focus(), 10);
+      };
+      box.appendChild(item);
+    });
+    box.style.display = 'block';
+  }
+
+  document.addEventListener('click', (e) => {
+    const box = document.getElementById('deviceTypeSuggestionsBox');
+    const input = document.getElementById('deviceTypeInput');
+    if (box && input && e.target !== input && !box.contains(e.target)) {
+      box.style.display = 'none';
     }
+  });
+
+  function setReceiveDeviceTypeFromFullString(fullStr) {
+    const input = document.getElementById('deviceTypeInput');
+    const box = document.getElementById('deviceTypeSuggestionsBox');
+    if (input) {
+      input.value = String(fullStr || '').trim();
+      clearFieldError(input);
+    }
+    if (box) box.style.display = 'none';
   }
 
   function getComposedReceiveDeviceType() {
-    const detail = (document.getElementById('deviceDetailInput').value || '').trim();
-    if (selectedReceiveDeviceCategory && detail) {
-      return `${selectedReceiveDeviceCategory} - ${detail}`;
-    }
-    if (selectedReceiveDeviceCategory) {
-      return selectedReceiveDeviceCategory;
-    }
-    return detail;
+    const input = document.getElementById('deviceTypeInput');
+    return input ? input.value.trim() : '';
   }
 
   function renderSettingsDeviceTypesUI() {
@@ -4134,7 +4135,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     document.getElementById('newBarcode').value = '';
     document.getElementById('custName').value = '';
     document.getElementById('custPhone').value = '';
-    selectReceiveDeviceType('', '', false);
+    setReceiveDeviceTypeFromFullString('');
     document.getElementById('deviceIssue').value = '';
   }
 
@@ -4449,7 +4450,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     document.getElementById('custPhone').value = latest.phone || '';
     setCustomerType(latest.customerType || 'زبون');
 
-    selectReceiveDeviceType('', '', false);
+    setReceiveDeviceTypeFromFullString('');
     document.getElementById('issueLabel').innerText = 'العطل';
     document.getElementById('deviceIssue').value = '';
     document.getElementById('saveDeviceBtn').innerText = 'حفظ واستلام';
@@ -4493,7 +4494,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       return;
     }
     const nameEl = document.getElementById('custName');
-    const typeBoxEl = document.getElementById('receiveDeviceTypeButtons');
+    const typeBoxEl = document.getElementById('deviceTypeInput');
     const issueEl = document.getElementById('deviceIssue');
 
     const name = nameEl.value.trim();
@@ -4525,7 +4526,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
 
     if (firstInvalid) {
       firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      if (typeof firstInvalid.focus === 'function' && firstInvalid !== typeBoxEl) {
+      if (typeof firstInvalid.focus === 'function') {
         firstInvalid.focus();
       }
       return;
