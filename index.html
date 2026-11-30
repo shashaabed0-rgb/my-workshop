@@ -4259,9 +4259,16 @@
     return card;
   }
 
+  function isSearchQueryReady(rawQ) {
+    const q = normalizeSearchText(rawQ);
+    if (!q) return true;
+    const isNumericOnly = /^[0-9]+$/.test(q);
+    return isNumericOnly ? q.length >= 3 : q.length >= 2;
+  }
+
   function getDeviceMatchScore(d, rawQ) {
     const q = normalizeSearchText(rawQ);
-    if (!q) return 1;
+    if (!q || !isSearchQueryReady(q)) return 1;
     const comb = normalizeSearchText(`${d.name} ${d.receiptId} ${d.barcode} ${d.deviceType} ${d.phone}`);
     if (!q.split(' ').filter(Boolean).every(t => comb.includes(t))) return 0;
     return normalizeSearchText(d.receiptId) === q ? 100 : 50;
@@ -4318,6 +4325,10 @@
     }
     if (home) home.style.display = 'none';
     container.style.display = 'flex';
+    if (!isSearchQueryReady(q)) {
+      container.innerHTML = '<div class="search-results-bar"><span>اكتب حرفين على الأقل للكلمات أو 3 أرقام للبحث...</span><button type="button" class="clear-search-pill" onclick="clearQuickSearch()">مسح ✕</button></div>';
+      return;
+    }
     renderDeviceListSection('quickSearchResults', 'quick', () => true, 'mainSearchInput', true, keepIdx);
     const bar = document.createElement('div'); bar.className = 'search-results-bar';
     bar.innerHTML = '<span>نتائج البحث</span><button type="button" class="clear-search-pill" onclick="clearQuickSearch()">مسح ✕</button>';
