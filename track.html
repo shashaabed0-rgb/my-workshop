@@ -134,6 +134,23 @@
     .step-node.current .step-dot { background: #10b981; color: #ffffff; box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
     .hero-card { border-top: 4px solid #0284c7; }
     .social-pill svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .approve-box {
+      background: #faf5ff; border: 1.5px solid #c4b5fd; border-radius: 12px;
+      padding: 10px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .approve-box textarea {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 8px 10px;
+      font-size: 13px; font-weight: 600; min-height: 52px; resize: vertical; background: #ffffff;
+    }
+    .btn-approve {
+      background: #10b981; color: #ffffff; border: none; border-radius: 10px;
+      padding: 10px; font-size: 13.5px; font-weight: 800; cursor: pointer; width: 100%;
+    }
+    .btn-approve:active { background: #059669; }
+    .approved-note-badge {
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+      border-radius: 9px; padding: 7px 10px; font-size: 12.5px; font-weight: 700;
+    }
     .zoom-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.88); z-index: 999; display: none; align-items: center; justify-content: center; padding: 16px; }
     .zoom-overlay.open { display: flex; }
     .zoom-overlay img { max-width: 100%; max-height: 88vh; border-radius: 12px; }
@@ -312,6 +329,28 @@
       } catch (e) {}
     }
 
+
+    async function approveCostForCode(code, btnEl) {
+      const noteEl = document.getElementById('note_' + code);
+      const note = noteEl ? noteEl.value.trim() : '';
+      if (btnEl) { btnEl.disabled = true; btnEl.innerText = 'جاري إرسال الموافقة...'; }
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/rpc/approve_cost_by_code`, {
+          method: 'POST',
+          headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_code: code, p_note: note })
+        });
+        const data = await res.json();
+        if (res.ok && data && data.ok) {
+          lookupCode();
+        } else {
+          if (btnEl) { btnEl.disabled = false; btnEl.innerText = 'موافق على التكلفة وبدء الصيانة'; }
+        }
+      } catch (e) {
+        if (btnEl) { btnEl.disabled = false; btnEl.innerText = 'موافق على التكلفة وبدء الصيانة'; }
+      }
+    }
+
     async function lookupCode() {
       const inp = document.getElementById('codeInput');
       const area = document.getElementById('resultArea');
@@ -363,6 +402,18 @@
                 ${it.dateClosed ? `<div class="meta-box"><span class="meta-lbl">انتهاء الصيانة</span><span class="meta-val" style="direction:ltr;">${esc(it.dateClosed)}</span></div>` : ''}
                 ${it.dateDelivered ? `<div class="meta-box"><span class="meta-lbl">تاريخ التسليم</span><span class="meta-val" style="direction:ltr;">${esc(it.dateDelivered)}</span></div>` : ''}
               </div>
+              ${(it.status === 'open' && it.subStage === 'cost_check') ? `
+                <div class="approve-box">
+                  <div style="font-size:12.5px;font-weight:800;color:#4338ca;">هل توافق على التكلفة والبدء بالصيانة؟</div>
+                  <textarea id="note_${esc(it.trackCode)}" placeholder="اكتب ملاحظة للورشة (اختياري)..."></textarea>
+                  <button type="button" class="btn-approve" onclick="approveCostForCode('${esc(it.trackCode)}', this)">موافق على التكلفة وبدء الصيانة</button>
+                </div>
+              ` : ''}
+              ${(it.customerApproved || it.customerNote) ? `
+                <div class="approved-note-badge">
+                  ${it.customerApproved ? '✓ تمت الموافقة على التكلفة' : ''} ${it.customerNote ? '— ملاحظتك: ' + esc(it.customerNote) : ''}
+                </div>
+              ` : ''}
             </div>`;
         }).join('') + '</div>';
         area.innerHTML = html;

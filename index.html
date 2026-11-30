@@ -2241,7 +2241,7 @@
 
     <button type="button" class="sidebar-direct-btn" onclick="openAboutModal(); toggleSidebar();">
       <span class="drawer-header-right"><span class="drawer-icon">ℹ️</span><span>حول التطبيق</span></span>
-      <span style="font-size:11px; font-weight:800; color:#64748b;">v0.3.0</span>
+      <span style="font-size:11px; font-weight:800; color:#64748b;">v0.4.0</span>
     </button>
 
     <div class="sidebar-group-label" id="sidebarAdminGroupLabel">الإدارة والضبط</div>
@@ -2272,7 +2272,7 @@
       </div>
       <div style="text-align:center; padding:6px 0;">
         <div style="font-size:17px; font-weight:900; color:var(--accent-dark);">مركز الدمشقي للصيانة</div>
-        <div style="font-size:12.5px; font-weight:800; color:#64748b; margin-top:2px;">الإصدار v0.3.0</div>
+        <div style="font-size:12.5px; font-weight:800; color:#64748b; margin-top:2px;">الإصدار v0.4.0</div>
       </div>
       <div class="delivery-summary-box" style="font-size:12.5px; line-height:1.8;">
         <strong>أبرز الميزات:</strong><br>
@@ -2576,8 +2576,12 @@
       </div>
 
       <div class="form-group">
-        <label>اسم الزبون</label>
-        <input type="text" id="custName" autocorrect="off" spellcheck="false" placeholder="الاسم" autocomplete="off" oninput="handleCustomerNameInput(this.value)" onchange="checkExactDuplicateName(this.value)">
+        <label>الاسم</label>
+        <div style="display:flex; gap:8px; align-items:stretch;">
+          <input type="text" id="custName" style="flex:1;" autocorrect="off" spellcheck="false" placeholder="الاسم" autocomplete="off" oninput="handleCustomerNameInput(this.value)" onchange="checkExactDuplicateName(this.value)">
+          <button type="button" class="type-btn" id="btnTechCust" style="width:auto; min-width:74px; padding:0 14px; flex-shrink:0;" onclick="toggleTechCustomerType()">فني</button>
+        </div>
+        <input type="hidden" id="customerTypeInput" value="زبون">
         <div id="nameSuggestionsBox" class="name-suggestions-box"></div>
       </div>
 
@@ -2597,13 +2601,7 @@
         <textarea id="deviceIssue" placeholder="وصف العطل"></textarea>
       </div>
 
-      <div class="form-group">
-        <button type="button" class="type-btn" id="btnTechCust" style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px;" onclick="toggleTechCustomerType()">
-          <span>تصنيف الجهاز: <strong>فني</strong> (اضغط للتبديل)</span>
-          <span id="techToggleBadge" style="font-size:12px; padding:2px 9px; border-radius:12px; background:#e2e8f0; color:#475569;">عادي</span>
-        </button>
-        <input type="hidden" id="customerTypeInput" value="زبون">
-      </div>
+
 
       <button class="btn-primary" id="saveDeviceBtn" onclick="askSaveNewDevice()" style="margin-top:2px;">حفظ واستلام</button>
     </div>
@@ -3337,6 +3335,7 @@
       }
 
       hideLoginPage();
+      try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); } catch (e) {}
       applyUserPermissionsUI();
       goHome();
       startCloudAutoSyncLoop();
@@ -3510,6 +3509,7 @@
       const hadPending = pendingSync;
       devices = mergeDeviceArrays(devices, remoteDevices, mergedDeletedSet);
       sanitizeReceiptIds();
+      checkCustomerApprovalsAndNotify();
 
       if (Array.isArray(remote.auditLogs)) {
         const aMap = new Map();
@@ -4188,12 +4188,9 @@
     const norm = normalizeCustomerType(type);
     document.getElementById('customerTypeInput').value = norm;
     const btn = document.getElementById('btnTechCust');
-    const badge = document.getElementById('techToggleBadge');
-    if (btn) btn.className = norm === 'فني' ? 'type-btn active-tech' : 'type-btn';
-    if (badge) {
-      badge.innerText = norm === 'فني' ? 'فني ✓' : 'غير محدد';
-      badge.style.background = norm === 'فني' ? 'rgba(255,255,255,0.25)' : '#e2e8f0';
-      badge.style.color = norm === 'فني' ? '#ffffff' : '#475569';
+    if (btn) {
+      btn.className = norm === 'فني' ? 'type-btn active-tech' : 'type-btn';
+      btn.innerText = norm === 'فني' ? 'فني ✓' : 'فني';
     }
   }
   function toggleTechCustomerType() {
@@ -4232,6 +4229,36 @@
     safeSetStorage('dimashqi_devices', JSON.stringify(devices));
   }
   sanitizeReceiptIds();
+
+
+  let notifiedApprovalSet = new Set();
+  try {
+    const arr = JSON.parse(safeGetStorage('dimashqi_notified_approvals', '[]') || '[]');
+    if (Array.isArray(arr)) arr.forEach(x => notifiedApprovalSet.add(String(x)));
+  } catch (e) {}
+
+  function checkCustomerApprovalsAndNotify() {
+    let changed = false;
+    devices.forEach(d => {
+      if (d.customerApproved && d.customerApprovedAt) {
+        const key = `${d.receiptId}_${d.customerApprovedAt}`;
+        if (!notifiedApprovalSet.has(key)) {
+          notifiedApprovalSet.add(key);
+          changed = true;
+          const msg = `وافق ${d.name} على تكلفة الوصل #${d.receiptId} — بدء الصيانة${d.customerNote ? ' (' + d.customerNote + ')' : ''}`;
+          showToast('✅ ' + msg);
+          try {
+            if ('Notification' in window && Notification.permission === 'granted') {
+              new Notification('موافقة على الصيانة', { body: msg });
+            }
+          } catch (e) {}
+        }
+      }
+    });
+    if (changed) {
+      safeSetStorage('dimashqi_notified_approvals', JSON.stringify(Array.from(notifiedApprovalSet).slice(-50)));
+    }
+  }
 
   function updateCounter() {
     const total = devices.length;
@@ -4482,7 +4509,7 @@
     if (map.size === 0) { box.style.display = 'none'; return; }
     map.forEach(info => {
       const item = document.createElement('div'); item.className = 'name-suggestion-item';
-      item.innerHTML = `<span>${escHtml(info.name)} <span class="${info.customerType === 'فني' ? 'badge-tech' : 'badge-normal'}">${info.customerType}</span></span><span style="font-size:12px;color:#0369a1;">${info.count} جهاز ◀</span>`;
+      item.innerHTML = `<span>${escHtml(info.name)} ${info.customerType === 'فني' ? '<span class="badge-tech">فني</span>' : ''}</span><span style="font-size:12px;color:#0369a1;">${info.count} جهاز ◀</span>`;
       item.addEventListener('click', () => { document.getElementById('custName').value = info.name; box.style.display = 'none'; openDuplicateNameModal(info.name); });
       box.appendChild(item);
     });
@@ -4570,7 +4597,7 @@
       devices.unshift({
         receiptId, barcode, name, phone, deviceType, customerType, issue,
         workDone: '', cost: '', isReturn: false, returnCount: 0, historyLog: compiledBarcodeHistory,
-        trackCode: generateTrackCode(), status: 'open', subStage: '', paymentStatus: '', dateIn: getCleanDate(), receivedBy: actor,
+        trackCode: (customerType === 'فني' ? ((devices.find(x => x.customerType === 'فني' && normalizeSearchText(x.name) === normalizeSearchText(name) && x.trackCode) || {}).trackCode || generateTrackCode()) : generateTrackCode()), status: 'open', subStage: '', paymentStatus: '', dateIn: getCleanDate(), receivedBy: actor,
         workLog: [{ user: actor, action: 'استلم الجهاز', date: getCleanDate(), time: new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }) }],
         updatedAt: Date.now()
       });
@@ -4635,7 +4662,7 @@
     card.className = `device-card ${theme.cardClass} ${isExpanded ? 'expanded' : ''}`;
 
     const returnTxt = d.isReturn ? `<span class="return-text-plain">(مرتجع ${d.returnCount || 1})</span>` : '';
-    const custBadge = d.customerType === 'فني' ? '<span class="badge-tech">فني</span>' : '<span class="badge-normal">زبون</span>';
+    const custBadge = d.customerType === 'فني' ? '<span class="badge-tech">فني</span>' : '';
 
     const headerHtml = `
       <div class="card-collapsed-bar" onclick="toggleCardAccordion(this)">
@@ -4896,7 +4923,7 @@
     }
     document.getElementById('deliveryPaymentDeviceIndex').value = idx;
     document.getElementById('deliveryModalReceiptLabel').innerText = d.receiptId;
-    document.getElementById('deliveryModalSummary').innerHTML = `<div>الاسم: <strong>${escHtml(d.name)}</strong> (${normalizeCustomerType(d.customerType)})</div><div>الجهاز: <strong>${escHtml(d.deviceType)}</strong></div><div>التكلفة: <strong style="color:#6b21a8;">${escHtml(d.cost || 'غير محددة')}</strong></div>${prevHtml}`;
+    document.getElementById('deliveryModalSummary').innerHTML = `<div>الاسم: <strong>${escHtml(d.name)}</strong>${d.customerType === 'فني' ? ' (فني)' : ''}</div><div>الجهاز: <strong>${escHtml(d.deviceType)}</strong></div><div>التكلفة: <strong style="color:#6b21a8;">${escHtml(d.cost || 'غير محددة')}</strong></div>${prevHtml}`;
     document.getElementById('deliveryPaymentModal').classList.add('open');
   }
   function closeDeliveryPaymentModal() { document.getElementById('deliveryPaymentModal').classList.remove('open'); }
@@ -4986,7 +5013,7 @@
     const lines = [];
     if (cfg.showTitle) { lines.push(`*${customTitle || safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة')}*`); lines.push('━━━━━━━━━━━━━━'); }
     if (cfg.showReceiptId) lines.push(`*${cfg.labelReceiptId}:* ${dev.receiptId}`);
-    if (cfg.showName) lines.push(`*${cfg.labelName}:* ${dev.name || '-'}${cfg.showCustomerType ? ' (' + normalizeCustomerType(dev.customerType) + ')' : ''}`);
+    if (cfg.showName) lines.push(`*${cfg.labelName}:* ${dev.name || '-'}${(cfg.showCustomerType && dev.customerType === 'فني') ? ' (فني)' : ''}`);
     if (cfg.showDateIn) lines.push(`*${cfg.labelDateIn}:* ${dev.dateIn || '-'}`);
     if (cfg.showDeviceType) lines.push(`*${cfg.labelDeviceType}:* ${dev.deviceType || '-'}`);
     if (cfg.showBarcode) lines.push(`*${cfg.labelBarcode}:* ${dev.barcode || 'غير مسجل'}`);
@@ -5431,6 +5458,7 @@
 
     if (authSession && authSession.access_token && authSession.email) {
       hideLoginPage();
+      try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); } catch (e) {}
       applyUserPermissionsUI();
       updateCloudStatusUI(navigator.onLine ? 'online' : 'error');
       startCloudAutoSyncLoop();
