@@ -1507,6 +1507,72 @@
     .deliver-summary-tile.cost-tile .deliver-tile-label { color: #7e22ce; }
     .deliver-summary-tile.cost-tile .deliver-tile-val { color: #581c87; font-size: 14px; font-weight: 900; }
 
+
+    .keyword-chips-row {
+      display: none;
+      flex-wrap: nowrap;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .keyword-chips-row.open { display: flex; }
+    .keyword-chip-pill {
+      flex: 0 0 auto;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 16px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .keyword-chip-pill:active { background: #0284c7; color: #ffffff; }
+
+    .staff-drawer {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .staff-drawer-header {
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      background: #f1f5f9;
+    }
+    .staff-drawer-body {
+      display: none;
+      padding: 8px 10px;
+      border-top: 1px dashed #cbd5e1;
+      flex-direction: column;
+      gap: 5px;
+      background: #ffffff;
+    }
+    .staff-drawer.expanded .staff-drawer-body { display: flex; }
+    .staff-drawer-arrow { transition: transform 0.2s; font-size: 11px; }
+    .staff-drawer.expanded .staff-drawer-arrow { transform: rotate(180deg); }
+    .staff-log-line {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px;
+      background: #f8fafc;
+      border-radius: 6px;
+      border-right: 3px solid #0284c7;
+    }
+
   </style>
 </head>
 <body>
@@ -1936,22 +2002,21 @@
         </div>
       </div>
 
-      <div class="form-row-2">
-        <div class="form-group">
-          <label>اسم الزبون</label>
-          <input type="text" id="custName" autocorrect="off" spellcheck="false" placeholder="الاسم" autocomplete="off" oninput="handleCustomerNameInput(this.value)" onchange="checkExactDuplicateName(this.value)">
-        </div>
-        <div class="form-group">
-          <label>رقم الهاتف</label>
-          <input type="tel" id="custPhone" autocomplete="off" placeholder="09xxxxxxxx">
-        </div>
+      <div class="form-group">
+        <label>اسم الزبون</label>
+        <input type="text" id="custName" autocorrect="off" spellcheck="false" placeholder="الاسم" autocomplete="off" oninput="handleCustomerNameInput(this.value)" onchange="checkExactDuplicateName(this.value)">
+        <div id="nameSuggestionsBox" class="name-suggestions-box"></div>
       </div>
-      <div id="nameSuggestionsBox" class="name-suggestions-box"></div>
+
+      <div class="form-group">
+        <label>رقم الهاتف</label>
+        <input type="tel" id="custPhone" autocomplete="off" placeholder="09xxxxxxxx">
+      </div>
 
       <div class="form-group">
         <label>نوع الجهاز</label>
         <input type="text" id="deviceTypeInput" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اكتب نوع الجهاز (مثال: انفرتر 5KW)..." oninput="handleDeviceTypeKeywordInput(this.value)" onfocus="handleDeviceTypeKeywordInput(this.value)">
-        <div id="deviceTypeSuggestionsBox" class="name-suggestions-box"></div>
+        <div id="deviceTypeChipsRow" class="keyword-chips-row"></div>
       </div>
 
       <div class="form-group">
@@ -2122,30 +2187,7 @@
       </div>
     </div>
 
-    <!-- درج أزرار أنواع الأجهزة -->
-    <div class="settings-drawer types-drawer" id="settingsDrawerDeviceTypes">
-      <button type="button" class="settings-drawer-header" onclick="toggleSettingsDrawer('settingsDrawerDeviceTypes')">
-        <span>🏷️ الكلمات المفتاحية لأنواع الأجهزة</span>
-        <span class="settings-drawer-arrow">▼</span>
-      </button>
-      <div class="settings-drawer-body">
-        <div class="settings-sub-hint">عدّل الكلمات المفتاحية التي تظهر كاقتراحات تلقائية عند كتابة نوع الجهاز:</div>
 
-        <div id="settingsDeviceTypesList" class="device-types-manage-list"></div>
-
-        <hr class="settings-inner-divider">
-
-        <div class="form-group">
-          <label>إضافة زر جهاز جديد</label>
-          <div class="search-bar">
-            <input type="text" id="newDeviceTypeInput" placeholder="مثال: UPS أو منظم جهد...">
-            <button type="button" class="btn-primary" style="width:auto; padding:0 16px;" onclick="addDeviceTypeFromSettings()">➕ إضافة</button>
-          </div>
-        </div>
-
-        <button type="button" class="btn-danger" onclick="resetDeviceTypesToDefault()">🔄 استعادة الأزرار الافتراضية</button>
-      </div>
-    </div>
 
     <!-- درج إعدادات تقرير الواتساب والمشاركة -->
     <div class="settings-drawer wa-drawer" id="settingsDrawerWa">
@@ -3245,68 +3287,95 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     const clean = list.map(x => String(x || '').trim()).filter(Boolean);
     safeSetStorage('dimashqi_device_types', JSON.stringify(clean));
     renderReceiveDeviceTypeButtons();
-    renderSettingsDeviceTypesUI();
     pushToCloudIfConnected();
   }
 
-  function renderReceiveDeviceTypeButtons() {
-    // لم تعد أزرار الاختيار مستخدمة؛ الكلمات المفتاحية تُقرأ مباشرة عند الكتابة
+  function getLearnedDeviceKeywords() {
+    const set = new Set();
+    try {
+      const saved = JSON.parse(safeGetStorage('dimashqi_learned_keywords', '[]') || '[]');
+      if (Array.isArray(saved)) saved.forEach(k => { if (String(k).trim()) set.add(String(k).trim()); });
+    } catch (e) {}
+    devices.forEach(d => {
+      const dt = String(d.deviceType || '').trim();
+      if (dt) {
+        const firstWord = dt.split(/\s|-/)[0].trim();
+        if (firstWord) set.add(firstWord);
+      }
+    });
+    return Array.from(set);
   }
 
+  function learnDeviceKeywordFromInput(deviceTypeStr) {
+    const dt = String(deviceTypeStr || '').trim();
+    if (!dt) return;
+    const firstWord = dt.split(/\s|-/)[0].trim();
+    if (!firstWord) return;
+    const list = getLearnedDeviceKeywords();
+    if (!list.includes(firstWord)) {
+      list.unshift(firstWord);
+      safeSetStorage('dimashqi_learned_keywords', JSON.stringify(list.slice(0, 30)));
+    }
+  }
+
+  function renderReceiveDeviceTypeButtons() {}
+
   function handleDeviceTypeKeywordInput(val) {
-    const box = document.getElementById('deviceTypeSuggestionsBox');
+    const row = document.getElementById('deviceTypeChipsRow');
     const input = document.getElementById('deviceTypeInput');
-    if (!box || !input) return;
+    if (!row || !input) return;
 
     const normVal = normalizeSearchText(val);
-    const keywords = getDeviceTypesList();
+    const keywords = getLearnedDeviceKeywords();
+    if (keywords.length === 0) {
+      row.classList.remove('open');
+      row.innerHTML = '';
+      return;
+    }
 
-    // إظهار الكلمات المفتاحية المطابقة أو جميعها عند التركيز إذا كان الحقل فارغاً
     const matched = normVal
       ? keywords.filter(k => normalizeSearchText(k).includes(normVal) && normalizeSearchText(k) !== normVal)
       : keywords;
 
-    box.innerHTML = '';
+    row.innerHTML = '';
     if (matched.length === 0) {
-      box.style.display = 'none';
+      row.classList.remove('open');
       return;
     }
 
     matched.forEach(kw => {
-      const item = document.createElement('div');
-      item.className = 'name-suggestion-item';
-      item.innerHTML = `
-        <span>🏷️ ${kw}</span>
-        <span style="font-size:11.5px; color:#0369a1;">اختر وأكمل ◀</span>
-      `;
-      item.onmousedown = (e) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'keyword-chip-pill';
+      chip.innerText = kw;
+      chip.onmousedown = (e) => {
         e.preventDefault();
         input.value = kw + ' ';
         clearFieldError(input);
-        box.style.display = 'none';
+        row.classList.remove('open');
         setTimeout(() => input.focus(), 10);
       };
-      box.appendChild(item);
+      row.appendChild(chip);
     });
-    box.style.display = 'block';
+    row.classList.add('open');
   }
 
   document.addEventListener('click', (e) => {
-    const box = document.getElementById('deviceTypeSuggestionsBox');
+    const row = document.getElementById('deviceTypeChipsRow');
     const input = document.getElementById('deviceTypeInput');
-    if (box && input && e.target !== input && !box.contains(e.target)) {
-      box.style.display = 'none';
+    if (row && input && e.target !== input && !row.contains(e.target)) {
+      row.classList.remove('open');
     }
   });
 
   function setReceiveDeviceTypeFromFullString(fullStr) {
     const input = document.getElementById('deviceTypeInput');
-    const box = document.getElementById('deviceTypeSuggestionsBox');
+    const row = document.getElementById('deviceTypeChipsRow');
     if (input) {
       input.value = String(fullStr || '').trim();
       clearFieldError(input);
     }
-    if (box) box.style.display = 'none';
+    if (row) row.classList.remove('open');
   }
 
   function getComposedReceiveDeviceType() {
@@ -3314,64 +3383,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     return input ? input.value.trim() : '';
   }
 
-  function renderSettingsDeviceTypesUI() {
-    const container = document.getElementById('settingsDeviceTypesList');
-    if (!container) return;
-    const list = getDeviceTypesList();
-    container.innerHTML = '';
 
-    list.forEach((typeName, idx) => {
-      const row = document.createElement('div');
-      row.className = 'device-type-manage-row';
-      row.innerHTML = `
-        <input type="text" value="${typeName.replace(/"/g, '&quot;')}" onchange="renameDeviceTypeFromSettings(${idx}, this.value)">
-        <button type="button" class="btn-mini-del" onclick="deleteDeviceTypeFromSettings(${idx})">🗑️</button>
-      `;
-      container.appendChild(row);
-    });
-  }
-
-  function renameDeviceTypeFromSettings(idx, newVal) {
-    const clean = String(newVal || '').trim();
-    const list = getDeviceTypesList();
-    if (!clean) {
-      renderSettingsDeviceTypesUI();
-      return;
-    }
-    list[idx] = clean;
-    saveDeviceTypesList(list);
-  }
-
-  function addDeviceTypeFromSettings() {
-    const input = document.getElementById('newDeviceTypeInput');
-    const val = String(input.value || '').trim();
-    if (!val) {
-      showFieldError(input, '⚠️ يرجى كتابة اسم الزر أولاً');
-      input.focus();
-      return;
-    }
-    clearFieldError(input);
-    const list = getDeviceTypesList();
-    if (!list.includes(val)) {
-      list.push(val);
-      saveDeviceTypesList(list);
-    }
-    input.value = '';
-  }
-
-  function deleteDeviceTypeFromSettings(idx) {
-    const list = getDeviceTypesList();
-    if (list.length <= 1) return;
-    list.splice(idx, 1);
-    saveDeviceTypesList(list);
-  }
-
-  function resetDeviceTypesToDefault() {
-    safeRemoveStorage('dimashqi_device_types');
-    renderReceiveDeviceTypeButtons();
-    renderSettingsDeviceTypesUI();
-    pushToCloudIfConnected();
-  }
 
   function normalizeSearchText(str) {
     return String(str || '')
@@ -3605,7 +3617,6 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       previewBox.innerHTML = `<img src="${savedLogo}" alt="Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<span>لا يوجد شعار</span>'">`;
     }
 
-    renderSettingsDeviceTypesUI();
     loadWaSettingsUI();
   }
 
@@ -3916,13 +3927,49 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     `;
   }
 
+  function appendDeviceWorkLog(dev, actionText) {
+    if (!dev) return;
+    if (!Array.isArray(dev.workLog)) dev.workLog = [];
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' });
+    dev.workLog.push({
+      user: getCurrentUser().name,
+      action: actionText,
+      date: getCleanDate(),
+      time: timeStr
+    });
+  }
+
+  function toggleStaffDrawer(headerEl) {
+    const drawer = headerEl.closest('.staff-drawer');
+    if (drawer) drawer.classList.toggle('expanded');
+  }
+
   function buildStaffAuditHtml(d) {
-    const parts = [];
-    if (d.receivedBy) parts.push(`<span class="badge-staff">📥 استلام: ${d.receivedBy}</span>`);
-    if (d.maintainedBy) parts.push(`<span class="badge-staff">🔧 صيانة: ${d.maintainedBy}</span>`);
-    if (d.deliveredBy) parts.push(`<span class="badge-staff">🤝 تسليم: ${d.deliveredBy}</span>`);
-    if (parts.length === 0) return '';
-    return `<div class="staff-audit-strip">${parts.join('')}</div>`;
+    let entries = Array.isArray(d.workLog) ? [...d.workLog] : [];
+    if (entries.length === 0) {
+      if (d.receivedBy) entries.push({ user: d.receivedBy, action: 'استلم الجهاز', date: d.dateIn || '' });
+      if (d.maintainedBy) entries.push({ user: d.maintainedBy, action: d.status === 'closed' || d.status === 'delivered' ? 'انتهت الصيانة' : 'فحص / صيانة', date: d.dateClosed || '' });
+      if (d.deliveredBy) entries.push({ user: d.deliveredBy, action: 'سلّم الجهاز للزبون', date: d.dateDelivered || '' });
+    }
+    if (entries.length === 0) return '';
+
+    const rowsHtml = entries.map(e => `
+      <div class="staff-log-line">
+        <span><strong>${e.user}</strong> — ${e.action}</span>
+        <span style="font-size:11px; color:#64748b; direction:ltr;">${e.time || e.date || ''}</span>
+      </div>
+    `).join('');
+
+    return `
+      <div class="staff-drawer">
+        <div class="staff-drawer-header" onclick="toggleStaffDrawer(this)">
+          <span>👷 مراحل العمل على الجهاز (${entries.length})</span>
+          <span class="staff-drawer-arrow">▼</span>
+        </div>
+        <div class="staff-drawer-body">${rowsHtml}</div>
+      </div>
+    `;
   }
 
   function buildEditDeleteBar(devIdx) {
@@ -4499,6 +4546,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
 
     const name = nameEl.value.trim();
     const deviceType = getComposedReceiveDeviceType();
+    learnDeviceKeywordFromInput(deviceType);
     const issue = issueEl.value.trim();
 
     let firstInvalid = null;
@@ -4545,6 +4593,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     const name = document.getElementById('custName').value.trim();
     const phone = document.getElementById('custPhone').value.trim();
     const deviceType = getComposedReceiveDeviceType();
+    learnDeviceKeywordFromInput(deviceType);
     const customerType = normalizeCustomerType(document.getElementById('customerTypeInput').value);
     const issue = document.getElementById('deviceIssue').value.trim();
     const actorName = getCurrentUser().name;
@@ -4565,6 +4614,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       matchedDuplicateDevice.paymentStatus = '';
       matchedDuplicateDevice.dateReturned = getCleanDate();
       matchedDuplicateDevice.receivedBy = actorName;
+      appendDeviceWorkLog(matchedDuplicateDevice, "استلم الجهاز (مرتجع)");
       matchedDuplicateDevice.updatedAt = Date.now();
 
       updateCounter();
@@ -4594,6 +4644,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       paymentStatus: '',
       dateIn: getCleanDate(),
       receivedBy: actorName,
+      workLog: [{ user: actorName, action: 'استلم الجهاز', date: getCleanDate(), time: new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }) }],
       updatedAt: Date.now()
     });
 
@@ -4739,7 +4790,6 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
             ${barcodePill}
           </div>
 
-          ${buildStaffAuditHtml(d)}
           ${buildPhoneWaRow(d, idx, isReadyState)}
 
           <div class="section-block block-issue">
@@ -4754,6 +4804,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
             ${actionBtn}
             <button class="btn-share" onclick="shareDeviceReport(${idx}, ${isReadyState})">📤 مشاركة</button>
           </div>
+          ${buildStaffAuditHtml(d)}
           ${buildEditDeleteBar(idx)}
         </div>
       `;
@@ -4919,7 +4970,6 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
             ${barcodePill}
           </div>
 
-          ${buildStaffAuditHtml(d)}
           ${buildPhoneWaRow(d, idx, false)}
 
           <div class="section-block block-issue">
@@ -4966,6 +5016,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
             <button type="button" id="saveNotesBtn_${idx}" class="btn-primary" onclick="saveOpenCardNotes(${idx})">💾 حفظ</button>
             <button type="button" class="btn-share" onclick="shareDeviceReport(${idx}, false)">📤 مشاركة</button>
           </div>
+          ${buildStaffAuditHtml(d)}
         </div>
       `;
       container.appendChild(card);
@@ -4998,6 +5049,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
 
     dev.subStage = 'cost_check';
     dev.maintainedBy = getCurrentUser().name;
+    appendDeviceWorkLog(dev, 'فحص التكلفة');
     dev.updatedAt = Date.now();
     updateCounter();
     pushToCloudIfConnected();
@@ -5048,6 +5100,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
 
     dev.subStage = 'in_maintenance';
     dev.maintainedBy = getCurrentUser().name;
+    appendDeviceWorkLog(dev, 'قيد الصيانة');
     dev.updatedAt = Date.now();
     updateCounter();
     pushToCloudIfConnected();
@@ -5114,6 +5167,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     dev.subStage = 'closed';
     dev.dateClosed = getCleanDate();
     dev.maintainedBy = getCurrentUser().name;
+    appendDeviceWorkLog(dev, 'انتهت الصيانة');
     dev.updatedAt = Date.now();
 
     hideCloseFileModal();
@@ -5248,7 +5302,6 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
             </div>` : ''}
           </div>
 
-          ${buildStaffAuditHtml(d)}
           ${buildPhoneWaRow(d, idx, isReadyState)}
 
           <div class="section-block block-issue">
@@ -5267,6 +5320,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
             <button class="btn-share" onclick="shareDeviceReport(${idx}, ${isReadyState})">📤 مشاركة</button>
             <button class="btn-success" onclick="askConfirmDelivery(${idx})">✅ تسليم الجهاز</button>
           </div>
+          ${buildStaffAuditHtml(d)}
         </div>
       `;
       container.appendChild(card);
@@ -5305,6 +5359,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     dev.paymentStatus = paymentType === 'debt' ? 'debt' : 'cash';
     dev.dateDelivered = getCleanDate();
     dev.deliveredBy = getCurrentUser().name;
+    appendDeviceWorkLog(dev, paymentType === 'debt' ? 'سلّم الجهاز للزبون (دين)' : 'سلّم الجهاز للزبون (كاش)');
     dev.updatedAt = Date.now();
 
     updateCounter();
@@ -5389,6 +5444,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
 
           <button type="button" class="btn-success" onclick="askSettleDebt(${idx})">💵 تسديد الدين (تحويل إلى كاش)</button>
           <button type="button" class="btn-share" onclick="shareDeviceReport(${idx}, true)">مشاركة التقرير</button>
+          ${buildStaffAuditHtml(d)}
           ${buildEditDeleteBar(idx)}
         </div>
       `;
@@ -5467,6 +5523,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
           ${getDeviceHistoryHtml(d)}
           ${settleDebtBtn}
           <button type="button" class="btn-share" onclick="shareDeviceReport(${idx}, ${isReadyState})">مشاركة التقرير</button>
+          ${buildStaffAuditHtml(d)}
           ${buildEditDeleteBar(idx)}
         </div>
       `;
@@ -5610,12 +5667,24 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       html5QrCode = null;
     }
 
-    html5QrCode = new Html5Qrcode("qr-reader");
+    html5QrCode = new Html5Qrcode("qr-reader", {
+      experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+      verbose: false
+    });
 
     const scanConfig = {
-      fps: 35,
-      qrbox: { width: 280, height: 160 },
-      aspectRatio: 1.333
+      fps: 60,
+      qrbox: (viewfinderWidth, viewfinderHeight) => ({
+        width: Math.max(220, Math.floor(viewfinderWidth * 0.92)),
+        height: Math.max(120, Math.floor(viewfinderHeight * 0.52))
+      }),
+      videoConstraints: {
+        facingMode: "environment",
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
+        focusMode: "continuous"
+      },
+      disableFlip: false
     };
 
     const onScanSuccess = (decodedText) => {
