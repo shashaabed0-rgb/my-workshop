@@ -2019,24 +2019,6 @@
       </div>
     </div>
 
-    <div class="sidebar-group-label">التفضيلات</div>
-    <div class="sidebar-widget-box">
-      <div class="sidebar-widget-title">🎨 مظهر التطبيق</div>
-      <div class="seg-3">
-        <button type="button" class="seg-btn" id="themeBtnAuto" onclick="setAppThemeMode('auto')">تلقائي</button>
-        <button type="button" class="seg-btn" id="themeBtnLight" onclick="setAppThemeMode('light')">فاتح</button>
-        <button type="button" class="seg-btn" id="themeBtnDark" onclick="setAppThemeMode('dark')">معتم</button>
-      </div>
-    </div>
-
-    <div class="sidebar-widget-box" id="sidebarWaSelectorBox">
-      <div class="sidebar-widget-title">💬 تطبيق الواتساب للإرسال</div>
-      <div class="seg-2">
-        <button type="button" class="seg-btn" id="sbWaBtnNormal" onclick="setWhatsAppAppType('normal')">واتساب عادي</button>
-        <button type="button" class="seg-btn" id="sbWaBtnBusiness" onclick="setWhatsAppAppType('business')">واتساب أعمال</button>
-      </div>
-    </div>
-
     <div class="sidebar-group-label" id="sidebarAdminGroupLabel">الإدارة</div>
     <button type="button" class="sidebar-direct-btn" id="sidebarSettingsBtn" onclick="openSection('settingsSection'); toggleSidebar();">
       <span class="drawer-header-right"><span class="drawer-icon">🛠️</span><span>الإعدادات</span></span>
@@ -2475,10 +2457,21 @@
 
     <div class="settings-drawer" id="settingsDrawerCenter">
       <button type="button" class="settings-drawer-header" onclick="toggleSettingsDrawer('settingsDrawerCenter')">
-        <span>🏷️ اسم المركز والشعار</span>
+        <span>🏷️ اسم المركز والشعار والمظهر</span>
         <span class="settings-drawer-arrow">▼</span>
       </button>
       <div class="settings-drawer-body">
+        <div class="form-group">
+          <label>🎨 مظهر التطبيق</label>
+          <div class="seg-3">
+            <button type="button" class="seg-btn" id="themeBtnAuto" onclick="setAppThemeMode('auto')">تلقائي</button>
+            <button type="button" class="seg-btn" id="themeBtnLight" onclick="setAppThemeMode('light')">فاتح</button>
+            <button type="button" class="seg-btn" id="themeBtnDark" onclick="setAppThemeMode('dark')">معتم</button>
+          </div>
+        </div>
+
+        <hr class="settings-inner-divider">
+
         <div class="form-group">
           <label>اسم المركز</label>
           <input type="text" id="settingsTitleInput" placeholder="مركز الدمشقي للصيانة" oninput="updateWaReportPreview()">
@@ -3065,9 +3058,7 @@
     if (syncBtn) syncBtn.style.display = mgr ? 'flex' : 'none';
     const adminLbl = document.getElementById('sidebarAdminGroupLabel');
     if (adminLbl) adminLbl.style.display = mgr ? 'block' : 'none';
-    const waBox = document.getElementById('sidebarWaSelectorBox');
-    const canSendMsg = mgr || hasPermission('canReceive') || hasPermission('canMaintain') || hasPermission('canDeliver');
-    if (waBox) waBox.style.display = canSendMsg ? 'flex' : 'none';
+
   }
 
   function openSectionWithPermission(sectionId, permKey) {
@@ -3971,12 +3962,7 @@
       btnNormal.classList.toggle('active-wa', current === 'normal');
       btnBusiness.classList.toggle('active-wa', current === 'business');
     }
-    const sbN = document.getElementById('sbWaBtnNormal');
-    const sbB = document.getElementById('sbWaBtnBusiness');
-    if (sbN && sbB) {
-      sbN.classList.toggle('active-wa-mini', current === 'normal');
-      sbB.classList.toggle('active-wa-mini', current === 'business');
-    }
+
   }
 
   function normalizeSyrianPhoneForWhatsApp(rawPhone) {
