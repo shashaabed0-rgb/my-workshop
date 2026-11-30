@@ -1720,6 +1720,161 @@
       transition: width 0.3s ease;
     }
 
+
+    /* الوضع الليلي (المعتم) */
+    body.dark-mode {
+      --bg-light: #020617;
+      --app-bg: #0f172a;
+      --card-bg: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #475569;
+    }
+    body.dark-mode .header,
+    body.dark-mode .sidebar,
+    body.dark-mode .sidebar-header,
+    body.dark-mode .sidebar-direct-btn,
+    body.dark-mode .sidebar-drawer,
+    body.dark-mode .sidebar-drawer-header,
+    body.dark-mode .sidebar-item,
+    body.dark-mode .stat-row,
+    body.dark-mode .settings-box,
+    body.dark-mode .settings-drawer,
+    body.dark-mode .settings-drawer-header,
+    body.dark-mode .settings-drawer-body,
+    body.dark-mode .modal-box,
+    body.dark-mode .receive-form-card,
+    body.dark-mode .device-card,
+    body.dark-mode .card-body-content,
+    body.dark-mode .info-table,
+    body.dark-mode .staff-card-item,
+    body.dark-mode .deliver-summary-tile,
+    body.dark-mode .quick-meta-pill,
+    body.dark-mode .phone-info-box,
+    body.dark-mode .staff-drawer,
+    body.dark-mode .staff-drawer-body,
+    body.dark-mode .audit-card,
+    body.dark-mode .login-card,
+    body.dark-mode .top-search-box {
+      background: #1e293b !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .action-card {
+      background: #1e293b !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .action-card.receive { border-color: #0284c7 !important; }
+    body.dark-mode .action-card.open-file { border-color: #d97706 !important; }
+    body.dark-mode .action-card.deliver { border-color: #16a34a !important; }
+    body.dark-mode .action-card.debt-card { border-color: #dc2626 !important; }
+    body.dark-mode .action-card.all-devices-card { border-color: #64748b !important; }
+    body.dark-mode input,
+    body.dark-mode textarea,
+    body.dark-mode select,
+    body.dark-mode .top-search-input {
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #475569 !important;
+    }
+    body.dark-mode .sidebar-drawer-content,
+    body.dark-mode .staff-drawer-header,
+    body.dark-mode .staff-log-line,
+    body.dark-mode .info-row:nth-child(even),
+    body.dark-mode .wa-field-row,
+    body.dark-mode .delivery-summary-box,
+    body.dark-mode .menu-btn,
+    body.dark-mode .filter-pill {
+      background: #0f172a !important;
+      color: #e2e8f0 !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .filter-pill.active {
+      background: #0284c7 !important;
+      color: #ffffff !important;
+    }
+    body.dark-mode .collapsed-cust-name,
+    body.dark-mode .collapsed-device-name,
+    body.dark-mode .info-val,
+    body.dark-mode .info-key,
+    body.dark-mode .form-group label,
+    body.dark-mode .action-title,
+    body.dark-mode .deliver-tile-val,
+    body.dark-mode .quick-meta-val,
+    body.dark-mode .audit-detail,
+    body.dark-mode .login-title {
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .card-collapsed-bar {
+      background: #263348 !important;
+    }
+    body.dark-mode .collapsed-left-side {
+      background: #0f172a !important;
+      border-color: #475569 !important;
+    }
+
+    .sidebar-group-label {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--text-muted);
+      padding: 4px 6px 0 6px;
+    }
+    .sidebar-widget-box {
+      background: var(--card-bg);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .sidebar-widget-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .seg-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .seg-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+    }
+    .seg-btn {
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      color: #334155;
+      padding: 7px 4px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .seg-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent-dark);
+    }
+    .seg-btn.active-wa-mini {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #15803d;
+    }
+    body.dark-mode .sidebar-widget-box {
+      background: #1e293b;
+      border-color: #334155;
+    }
+    body.dark-mode .seg-btn {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+
   </style>
 </head>
 <body>
@@ -1827,113 +1982,72 @@
       <span class="drawer-header-right"><span class="drawer-icon">📲</span><span>تثبيت التطبيق على الهاتف</span></span>
       <span class="sidebar-item-arrow">◀</span>
     </button>
+
     <button class="sidebar-home-btn" onclick="goHome(); toggleSidebar();">
       <span>🏠 الصفحة الرئيسية</span>
       <span>◀</span>
     </button>
 
-    
-    <div class="sidebar-drawer" id="drawerStats">
-      <button type="button" class="sidebar-drawer-header" onclick="toggleSidebarDrawer('drawerStats')">
-        <span class="drawer-header-right">
-          <span class="drawer-icon">📊</span>
-          <span>إحصائيات المحل</span>
-        </span>
-        <span class="drawer-header-left">
-          <span class="drawer-mini-badge" id="sidebarShopBadge">بالمحل: 0</span>
-          <span class="drawer-arrow">▼</span>
-        </span>
-      </button>
-      <div class="sidebar-drawer-content">
-        <div class="stat-row total-stat" onclick="openFilteredAllDevices('all')">
-          <span>الأجهزة المستلمة (كامل)</span>
-          <span class="stat-num" id="statTotalReceived">0</span>
-        </div>
-        <div class="stat-row shop" onclick="openFilteredAllDevices('in_shop')">
-          <span>الموجودة بالمحل حالياً</span>
-          <span class="stat-num" id="statInShop">0</span>
-        </div>
-        <div class="stat-row open-stat" onclick="openFilteredAllDevices('open')">
-          <span>قيد الصيانة (المفتوحة)</span>
-          <span class="stat-num" id="statOpenMaintenance">0</span>
-        </div>
-        <div class="stat-row ready-stat" onclick="openFilteredAllDevices('closed')">
-          <span>جاهزة بانتظار التسليم</span>
-          <span class="stat-num" id="statReadyDelivery">0</span>
-        </div>
-        <div class="stat-row delivered-stat" onclick="openFilteredAllDevices('delivered')">
-          <span>الأجهزة المسلّمة للزبائن</span>
-          <span class="stat-num" id="statDelivered">0</span>
-        </div>
-        <div class="stat-row debt-stat" id="sidebarStatDebtRow" onclick="openDebtDevicesSection()">
-          <span style="color:#b91c1c;">ملفات الدين</span>
-          <span class="stat-num" id="statDebtCount" style="color:#b91c1c; background:#fef2f2; border-color:#fca5a5;">0</span>
-        </div>
-      </div>
-    </div>
-
-    
+    <div class="sidebar-group-label">الأقسام</div>
     <button type="button" class="sidebar-direct-btn" onclick="openFilteredAllDevices('all')">
-      <span class="drawer-header-right">
-        <span class="drawer-icon">📁</span>
-        <span>جميع الأجهزة المستلمة</span>
-      </span>
-      <span class="drawer-header-left">
-        <span class="drawer-mini-badge" id="sidebarAllCountBadge">0</span>
-        <span class="sidebar-item-arrow">◀</span>
-      </span>
-    </button>
-
-    
-    <button type="button" class="sidebar-direct-btn" id="sidebarAuditBtn" style="border-color:#c084fc; background:linear-gradient(145deg,#ffffff,#faf5ff); color:#6b21a8;" onclick="openAuditSection()">
-      <span class="drawer-header-right">
-        <span class="drawer-icon">🕵️</span>
-        <span>التدقيق والمتابعة</span>
-      </span>
-      <span class="drawer-header-left">
-        <span class="drawer-mini-badge" id="sidebarAuditCountBadge" style="background:#f3e8ff; color:#6b21a8; border-color:#d8b4fe;">0</span>
-        <span class="sidebar-item-arrow" style="color:#6b21a8;">◀</span>
-      </span>
+      <span class="drawer-header-right"><span class="drawer-icon">📁</span><span>جميع الأجهزة</span></span>
+      <span class="drawer-header-left"><span class="drawer-mini-badge" id="sidebarAllCountBadge">0</span><span class="sidebar-item-arrow">◀</span></span>
     </button>
 
     <button type="button" class="sidebar-direct-btn debt-btn" id="sidebarDebtBtn" onclick="openDebtDevicesSection()">
-      <span class="drawer-header-right">
-        <span class="drawer-icon">📒</span>
-        <span>ملفات الدين</span>
-      </span>
-      <span class="drawer-header-left">
-        <span class="drawer-mini-badge debt-badge" id="sidebarDebtCountBadge">0</span>
-        <span class="sidebar-item-arrow" style="color:#b91c1c;">◀</span>
-      </span>
+      <span class="drawer-header-right"><span class="drawer-icon">📒</span><span>ملفات الدين</span></span>
+      <span class="drawer-header-left"><span class="drawer-mini-badge debt-badge" id="sidebarDebtCountBadge">0</span><span class="sidebar-item-arrow" style="color:#b91c1c;">◀</span></span>
     </button>
 
-    
-    <div class="sidebar-drawer" id="drawerSettings">
-      <button type="button" class="sidebar-drawer-header" onclick="toggleSidebarDrawer('drawerSettings')">
-        <span class="drawer-header-right">
-          <span class="drawer-icon">⚙️</span>
-          <span>الإعدادات</span>
-        </span>
-        <span class="drawer-header-left">
-          <span class="drawer-arrow">▼</span>
-        </span>
+    <button type="button" class="sidebar-direct-btn" id="sidebarAuditBtn" style="border-color:#c084fc; background:linear-gradient(145deg,#ffffff,#faf5ff); color:#6b21a8;" onclick="openAuditSection()">
+      <span class="drawer-header-right"><span class="drawer-icon">🕵️</span><span>التدقيق والمتابعة</span></span>
+      <span class="drawer-header-left"><span class="drawer-mini-badge" id="sidebarAuditCountBadge" style="background:#f3e8ff; color:#6b21a8; border-color:#d8b4fe;">0</span><span class="sidebar-item-arrow" style="color:#6b21a8;">◀</span></span>
+    </button>
+
+    <div class="sidebar-drawer" id="drawerStats">
+      <button type="button" class="sidebar-drawer-header" onclick="toggleSidebarDrawer('drawerStats')">
+        <span class="drawer-header-right"><span class="drawer-icon">📊</span><span>إحصائيات المحل</span></span>
+        <span class="drawer-header-left"><span class="drawer-mini-badge" id="sidebarShopBadge">بالمحل: 0</span><span class="drawer-arrow">▼</span></span>
       </button>
       <div class="sidebar-drawer-content">
-        <button class="sidebar-item" id="sidebarSettingsBtn" onclick="openSection('settingsSection'); toggleSidebar();">
-          <span class="sidebar-item-label"><span>🛠️</span><span>إعدادات البرنامج والموظفين</span></span>
-          <span class="sidebar-item-arrow">◀</span>
-        </button>
-        <button class="sidebar-item" id="sidebarSyncBtn" onclick="openSection('syncSection'); toggleSidebar();">
-          <span class="sidebar-item-label"><span>☁️</span><span>النسخ الاحتياطي</span></span>
-          <span class="sidebar-item-arrow">◀</span>
-        </button>
+        <div class="stat-row total-stat" onclick="openFilteredAllDevices('all')"><span>الأجهزة المستلمة</span><span class="stat-num" id="statTotalReceived">0</span></div>
+        <div class="stat-row shop" onclick="openFilteredAllDevices('in_shop')"><span>بالمحل حالياً</span><span class="stat-num" id="statInShop">0</span></div>
+        <div class="stat-row open-stat" onclick="openFilteredAllDevices('open')"><span>قيد الصيانة</span><span class="stat-num" id="statOpenMaintenance">0</span></div>
+        <div class="stat-row ready-stat" onclick="openFilteredAllDevices('closed')"><span>جاهزة للتسليم</span><span class="stat-num" id="statReadyDelivery">0</span></div>
+        <div class="stat-row delivered-stat" onclick="openFilteredAllDevices('delivered')"><span>المسلّمة</span><span class="stat-num" id="statDelivered">0</span></div>
+        <div class="stat-row debt-stat" id="sidebarStatDebtRow" onclick="openDebtDevicesSection()"><span style="color:#b91c1c;">ملفات الدين</span><span class="stat-num" id="statDebtCount" style="color:#b91c1c; background:#fef2f2; border-color:#fca5a5;">0</span></div>
       </div>
     </div>
+
+    <div class="sidebar-group-label">التفضيلات</div>
+    <div class="sidebar-widget-box">
+      <div class="sidebar-widget-title">🎨 مظهر التطبيق</div>
+      <div class="seg-3">
+        <button type="button" class="seg-btn" id="themeBtnAuto" onclick="setAppThemeMode('auto')">تلقائي</button>
+        <button type="button" class="seg-btn" id="themeBtnLight" onclick="setAppThemeMode('light')">فاتح</button>
+        <button type="button" class="seg-btn" id="themeBtnDark" onclick="setAppThemeMode('dark')">معتم</button>
+      </div>
+    </div>
+
+    <div class="sidebar-widget-box" id="sidebarWaSelectorBox">
+      <div class="sidebar-widget-title">💬 تطبيق الواتساب للإرسال</div>
+      <div class="seg-2">
+        <button type="button" class="seg-btn" id="sbWaBtnNormal" onclick="setWhatsAppAppType('normal')">واتساب عادي</button>
+        <button type="button" class="seg-btn" id="sbWaBtnBusiness" onclick="setWhatsAppAppType('business')">واتساب أعمال</button>
+      </div>
+    </div>
+
+    <div class="sidebar-group-label" id="sidebarAdminGroupLabel">الإدارة</div>
+    <button type="button" class="sidebar-direct-btn" id="sidebarSettingsBtn" onclick="openSection('settingsSection'); toggleSidebar();">
+      <span class="drawer-header-right"><span class="drawer-icon">🛠️</span><span>الإعدادات</span></span>
+      <span class="sidebar-item-arrow">◀</span>
+    </button>
+    <button type="button" class="sidebar-direct-btn" id="sidebarSyncBtn" onclick="openSection('syncSection'); toggleSidebar();">
+      <span class="drawer-header-right"><span class="drawer-icon">💾</span><span>النسخ الاحتياطي</span></span>
+      <span class="sidebar-item-arrow">◀</span>
+    </button>
   </div>
 
-
-
-  
   <div class="modal-overlay" id="customConfirmModal">
     <div class="modal-box confirm-modal-box">
       <div class="confirm-icon" id="confirmModalIcon">⚠️</div>
@@ -2122,7 +2236,6 @@
       <div class="action-card all-devices-card" id="homeCardAll" onclick="openFilteredAllDevices('all')">
         <div class="action-icon">📁</div>
         <div class="action-title">جميع الأجهزة</div>
-        <div class="action-sub" id="homeAllCountBadge">0 جهاز</div>
       </div>
     </div>
   </div>
@@ -2331,20 +2444,20 @@
       <div class="settings-drawer-body">
         <div class="deliver-card-summary">
           <div class="deliver-summary-tile">
-            <span class="deliver-tile-label">قاعدة البيانات السحابية</span>
+            <span class="deliver-tile-label">المساحة المستهلكة (السحابة)</span>
             <span class="deliver-tile-val" id="storageCloudSizeVal">0 KB</span>
           </div>
+          <div class="deliver-summary-tile" style="background:#f0fdf4; border-color:#86efac;">
+            <span class="deliver-tile-label" style="color:#15803d;">المساحة المتبقية</span>
+            <span class="deliver-tile-val" id="storageRemainingVal" style="color:#15803d;">500 MB</span>
+          </div>
           <div class="deliver-summary-tile">
-            <span class="deliver-tile-label">التخزين المحلي (الجهاز)</span>
+            <span class="deliver-tile-label">التخزين المحلي</span>
             <span class="deliver-tile-val" id="storageLocalSizeVal">0 KB</span>
           </div>
           <div class="deliver-summary-tile">
-            <span class="deliver-tile-label">عدد الأجهزة</span>
-            <span class="deliver-tile-val" id="storageDevicesCountVal">0</span>
-          </div>
-          <div class="deliver-summary-tile">
-            <span class="deliver-tile-label">سجلات التدقيق (10 أيام)</span>
-            <span class="deliver-tile-val" id="storageAuditCountVal">0</span>
+            <span class="deliver-tile-label">الأجهزة / التدقيق</span>
+            <span class="deliver-tile-val"><span id="storageDevicesCountVal">0</span> / <span id="storageAuditCountVal">0</span></span>
           </div>
         </div>
         <div class="form-group" style="margin-top:4px;">
@@ -2590,7 +2703,7 @@
     const now = new Date();
     const actor = getCurrentUser();
     auditLogs.unshift({
-      id: 'aud_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      id: 'a' + Date.now().toString(36) + Math.floor(Math.random() * 99),
       ts: Date.now(),
       date: getCleanDate(),
       time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
@@ -2598,9 +2711,10 @@
       role: actor.role === 'manager' ? 'المدير' : 'موظف',
       category: category || 'edit',
       action: actionTitle,
-      details: detailsText,
+      details: String(detailsText || '').slice(0, 140),
       receiptId: receiptId ? String(receiptId) : ''
     });
+    if (auditLogs.length > 350) auditLogs = auditLogs.slice(0, 350);
     safeSetStorage('dimashqi_audit_logs', JSON.stringify(auditLogs));
     updateAuditBadge();
   }
@@ -2708,12 +2822,49 @@
       const pEl = document.getElementById('storagePctLabel');
       const bEl = document.getElementById('storageBarFill');
 
+      const remBytes = Math.max(0, maxFreeBytes - cloudBytes);
+      const rEl = document.getElementById('storageRemainingVal');
+      if (rEl) rEl.innerText = formatBytesReadable(remBytes);
       if (cEl) cEl.innerText = formatBytesReadable(cloudBytes);
       if (lEl) lEl.innerText = formatBytesReadable(localBytes);
       if (dEl) dEl.innerText = devices.length;
       if (aEl) aEl.innerText = auditLogs.length;
       if (pEl) pEl.innerText = pct.toFixed(4) + '%';
       if (bEl) bEl.style.width = Math.max(2, pct) + '%';
+    } catch (e) {}
+  }
+
+
+  /* مظهر التطبيق: تلقائي / فاتح / معتم */
+  function getAppThemeMode() {
+    const m = safeGetStorage('dimashqi_theme_mode', 'auto');
+    return (m === 'light' || m === 'dark') ? m : 'auto';
+  }
+
+  function applyAppThemeMode() {
+    const mode = getAppThemeMode();
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const isDark = mode === 'dark' || (mode === 'auto' && prefersDark);
+    document.body.classList.toggle('dark-mode', isDark);
+
+    const bAuto = document.getElementById('themeBtnAuto');
+    const bLight = document.getElementById('themeBtnLight');
+    const bDark = document.getElementById('themeBtnDark');
+    if (bAuto) bAuto.classList.toggle('active', mode === 'auto');
+    if (bLight) bLight.classList.toggle('active', mode === 'light');
+    if (bDark) bDark.classList.toggle('active', mode === 'dark');
+  }
+
+  function setAppThemeMode(mode) {
+    safeSetStorage('dimashqi_theme_mode', mode);
+    applyAppThemeMode();
+  }
+
+  if (window.matchMedia) {
+    try {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (getAppThemeMode() === 'auto') applyAppThemeMode();
+      });
     } catch (e) {}
   }
 
@@ -2910,6 +3061,13 @@
     if (settingsBtn) settingsBtn.style.display = mgr ? 'flex' : 'none';
     const auditBtn = document.getElementById('sidebarAuditBtn');
     if (auditBtn) auditBtn.style.display = mgr ? 'flex' : 'none';
+    const syncBtn = document.getElementById('sidebarSyncBtn');
+    if (syncBtn) syncBtn.style.display = mgr ? 'flex' : 'none';
+    const adminLbl = document.getElementById('sidebarAdminGroupLabel');
+    if (adminLbl) adminLbl.style.display = mgr ? 'block' : 'none';
+    const waBox = document.getElementById('sidebarWaSelectorBox');
+    const canSendMsg = mgr || hasPermission('canReceive') || hasPermission('canMaintain') || hasPermission('canDeliver');
+    if (waBox) waBox.style.display = canSendMsg ? 'flex' : 'none';
   }
 
   function openSectionWithPermission(sectionId, permKey) {
@@ -3409,7 +3567,8 @@
         safeSetStorage('dimashqi_last_receipt_num', String(remoteMax));
       }
 
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
   runDaily9PmBackupIfDue();
 
@@ -3508,7 +3667,8 @@
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       sanitizeReceiptIds();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
@@ -3810,6 +3970,12 @@
     if (btnNormal && btnBusiness) {
       btnNormal.classList.toggle('active-wa', current === 'normal');
       btnBusiness.classList.toggle('active-wa', current === 'business');
+    }
+    const sbN = document.getElementById('sbWaBtnNormal');
+    const sbB = document.getElementById('sbWaBtnBusiness');
+    if (sbN && sbB) {
+      sbN.classList.toggle('active-wa-mini', current === 'normal');
+      sbB.classList.toggle('active-wa-mini', current === 'business');
     }
   }
 
@@ -4156,8 +4322,6 @@
     const debtTotalLabel = document.getElementById('debtSectionTotalLabel');
     if (debtTotalLabel) debtTotalLabel.innerText = `${debtCount} ملف`;
 
-    const hAllBadge = document.getElementById('homeAllCountBadge');
-    if (hAllBadge) hAllBadge.innerText = `${totalReceived} جهاز`;
 
     safeSetStorage('dimashqi_devices', JSON.stringify(devices));
   }
@@ -4586,7 +4750,8 @@
     quickResults.style.display = 'none';
     document.getElementById('homeSection').style.display = 'flex';
     document.getElementById('topSearchContainer').style.display = 'flex';
-    updateCounter();
+    applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
   runDaily9PmBackupIfDue();
 
@@ -4685,7 +4850,8 @@
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       sanitizeReceiptIds();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
@@ -5149,7 +5315,8 @@
       appendDeviceWorkLog(matchedDuplicateDevice, "استلم الجهاز (مرتجع)");
       matchedDuplicateDevice.updatedAt = Date.now();
 
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
   runDaily9PmBackupIfDue();
 
@@ -5248,7 +5415,8 @@
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       sanitizeReceiptIds();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
@@ -5326,7 +5494,8 @@
       updatedAt: Date.now()
     });
 
-    updateCounter();
+    applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
   runDaily9PmBackupIfDue();
 
@@ -5425,7 +5594,8 @@
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       sanitizeReceiptIds();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
@@ -5875,7 +6045,8 @@
     dev.maintainedBy = getCurrentUser().name;
     appendDeviceWorkLog(dev, 'فحص التكلفة');
     dev.updatedAt = Date.now();
-    updateCounter();
+    applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
   runDaily9PmBackupIfDue();
 
@@ -5974,7 +6145,8 @@
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       sanitizeReceiptIds();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
@@ -6053,7 +6225,8 @@
       recordAuditEvent('cost', 'تعديل / فحص التكلفة', `وصل ${dev.receiptId} (${dev.name}): من (${oldCostVal}) إلى (${val})`, dev.receiptId);
       dev.maintainedBy = getCurrentUser().name;
       dev.updatedAt = Date.now();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
   runDaily9PmBackupIfDue();
 
@@ -6152,7 +6325,8 @@
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       sanitizeReceiptIds();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
@@ -6220,7 +6394,8 @@
     dev.maintainedBy = getCurrentUser().name;
     appendDeviceWorkLog(dev, 'قيد الصيانة');
     dev.updatedAt = Date.now();
-    updateCounter();
+    applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
   runDaily9PmBackupIfDue();
 
@@ -6319,7 +6494,8 @@
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       sanitizeReceiptIds();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
@@ -6380,7 +6556,8 @@
       devices[devIdx].maintainedBy = getCurrentUser().name;
       devices[devIdx].updatedAt = Date.now();
     }
-    updateCounter();
+    applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
   runDaily9PmBackupIfDue();
 
@@ -6479,7 +6656,8 @@
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       sanitizeReceiptIds();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
@@ -6587,7 +6765,8 @@
     dev.updatedAt = Date.now();
 
     hideCloseFileModal();
-    updateCounter();
+    applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
   runDaily9PmBackupIfDue();
 
@@ -6686,7 +6865,8 @@
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       sanitizeReceiptIds();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
@@ -6748,7 +6928,8 @@
     if (document.getElementById('openFileSection').classList.contains('active')) {
       autoSyncOpenFields(devIdx);
     }
-    updateCounter();
+    applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
   runDaily9PmBackupIfDue();
 
@@ -6847,7 +7028,8 @@
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       sanitizeReceiptIds();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
@@ -6922,7 +7104,8 @@
     if (document.getElementById('openFileSection').classList.contains('active')) {
       autoSyncOpenFields(devIdx);
     }
-    updateCounter();
+    applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
   runDaily9PmBackupIfDue();
 
@@ -7021,7 +7204,8 @@
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       sanitizeReceiptIds();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
@@ -7243,7 +7427,8 @@
     appendDeviceWorkLog(dev, paymentType === 'debt' ? 'سلّم الجهاز للزبون (دين)' : 'سلّم الجهاز للزبون (كاش)');
     dev.updatedAt = Date.now();
 
-    updateCounter();
+    applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
   runDaily9PmBackupIfDue();
 
@@ -7342,7 +7527,8 @@
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       sanitizeReceiptIds();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
@@ -7408,7 +7594,8 @@
       dev.paymentStatus = 'cash';
       dev.updatedAt = Date.now();
       recordAuditEvent('deliver', 'تسديد دين', `وصل ${dev.receiptId} (${dev.name}) • المبلغ: ${dev.cost || '-'}`, dev.receiptId);
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
   runDaily9PmBackupIfDue();
 
@@ -7507,7 +7694,8 @@
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       sanitizeReceiptIds();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
@@ -7797,7 +7985,8 @@
     devices[devIdx] = dev;
     safeSetStorage('dimashqi_devices', JSON.stringify(devices));
 
-    updateCounter();
+    applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
   runDaily9PmBackupIfDue();
 
@@ -7896,7 +8085,8 @@
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       sanitizeReceiptIds();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
@@ -7974,7 +8164,8 @@
     }
     recordAuditEvent('delete', 'حذف ملف جهاز', `تم حذف الوصل ${removed.receiptId} • الزبون: ${removed.name || '-'} • الجهاز: ${removed.deviceType || '-'} • التكلفة: ${removed.cost || '-'}`, removed.receiptId);
     devices.splice(devIdx, 1);
-    updateCounter();
+    applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
   runDaily9PmBackupIfDue();
 
@@ -8073,7 +8264,8 @@
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       sanitizeReceiptIds();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
@@ -8241,162 +8433,7 @@
           }
         }
         sanitizeReceiptIds();
-        updateCounter();
-  updateAuditBadge();
-  runDaily9PmBackupIfDue();
-
-  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
-  function isAutoBackup9PmEnabled() {
-    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
-  }
-
-  function toggleAutoBackup9Pm(checked) {
-    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
-    renderDailyBackupsUI();
-  }
-
-  function getSavedDailyBackups() {
-    try {
-      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
-      return Array.isArray(arr) ? arr : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function getTodayIsoDate() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  }
-
-  async function runDaily9PmBackupIfDue() {
-    if (!isAutoBackup9PmEnabled()) return;
-    const now = new Date();
-    const hour = now.getHours();
-    if (hour < 21) return; // قبل الساعة 9 مساءً
-
-    const todayStr = getTodayIsoDate();
-    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
-    if (lastDone === todayStr) return;
-
-    const snapshot = {
-      date: todayStr,
-      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
-      devices,
-      users: usersList,
-      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
-      waConfig: getWaReportConfig()
-    };
-
-    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
-    list.unshift(snapshot);
-    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
-    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
-    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
-
-    // حفظ نسخة احتياطية يومية في السحابة أيضاً
-    if (isCloudConfigured() && navigator.onLine) {
-      try {
-        const base = cleanSupabaseBaseUrl(cloudConfig.url);
-        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
-        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
-          method: 'POST',
-          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
-          body: JSON.stringify({
-            room_id: backupRoomId,
-            data: snapshot,
-            updated_at: Date.now()
-          })
-        });
-      } catch (e) {}
-    }
-
-    renderDailyBackupsUI();
-    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
-  }
-
-  function downloadDailyBackupByDate(dateStr) {
-    const list = getSavedDailyBackups();
-    const item = list.find(b => b.date === dateStr);
-    if (!item) return;
-    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `dimashqi_9pm_${dateStr}.json`;
-    a.click();
-  }
-
-  function restoreDailyBackupByDate(dateStr) {
-    const list = getSavedDailyBackups();
-    const item = list.find(b => b.date === dateStr);
-    if (!item) return;
-    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
-      if (Array.isArray(item.devices)) devices = item.devices;
-      if (Array.isArray(item.users) && item.users.length > 0) {
-        usersList = item.users;
-        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
-      }
-      sanitizeReceiptIds();
-      updateCounter();
-  updateAuditBadge();
-      applyUserPermissionsUI();
-      pushToCloudIfConnected();
-      refreshActiveViews();
-      showToast('✅ تمت استعادة النسخة الاحتياطية');
-    });
-  }
-
-  function renderDailyBackupsUI() {
-    const toggle = document.getElementById('autoBackup9PmToggle');
-    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
-
-    const statusEl = document.getElementById('autoBackupStatusText');
-    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
-    if (statusEl) {
-      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
-    }
-
-    const container = document.getElementById('dailyBackupsList');
-    if (!container) return;
-    const list = getSavedDailyBackups();
-    if (list.length === 0) {
-      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
-      return;
-    }
-
-    container.innerHTML = '';
-    list.forEach(b => {
-      const row = document.createElement('div');
-      row.className = 'staff-card-item';
-      row.innerHTML = `
-        <div class="staff-card-top">
-          <div>
-            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
-            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
-          </div>
-          <div style="display:flex; gap:5px;">
-            
-            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
-          </div>
-        </div>
-      `;
-      container.appendChild(row);
-    });
-  }
-
-  setInterval(runDaily9PmBackupIfDue, 60000);
-        applyUserPermissionsUI();
-        pushToCloudIfConnected();
-        refreshActiveViews();
-        showToast('✅ تم استيراد النسخة الاحتياطية');
-      } catch {}
-    };
-    reader.readAsText(file);
-  }
-
+        applyAppThemeMode();
   updateCounter();
   updateAuditBadge();
   runDaily9PmBackupIfDue();
@@ -8496,7 +8533,166 @@
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
       }
       sanitizeReceiptIds();
-      updateCounter();
+      applyAppThemeMode();
+  updateCounter();
+  updateAuditBadge();
+      applyUserPermissionsUI();
+      pushToCloudIfConnected();
+      refreshActiveViews();
+      showToast('✅ تمت استعادة النسخة الاحتياطية');
+    });
+  }
+
+  function renderDailyBackupsUI() {
+    const toggle = document.getElementById('autoBackup9PmToggle');
+    if (toggle) toggle.checked = isAutoBackup9PmEnabled();
+
+    const statusEl = document.getElementById('autoBackupStatusText');
+    const lastDate = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (statusEl) {
+      statusEl.innerText = lastDate ? `آخر نسخة تلقائية (9:00 م): ${lastDate}` : 'سيتم حفظ أول نسخة تلقائياً عند الساعة 9:00 مساءً.';
+    }
+
+    const container = document.getElementById('dailyBackupsList');
+    if (!container) return;
+    const list = getSavedDailyBackups();
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:12px; color:#64748b; text-align:center; padding:8px;">لا توجد نسخ يومية محفوظة بعد.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    list.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'staff-card-item';
+      row.innerHTML = `
+        <div class="staff-card-top">
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">📅 ${b.date} (${b.time || '9:00 م'})</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            
+            <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  setInterval(runDaily9PmBackupIfDue, 60000);
+        applyUserPermissionsUI();
+        pushToCloudIfConnected();
+        refreshActiveViews();
+        showToast('✅ تم استيراد النسخة الاحتياطية');
+      } catch {}
+    };
+    reader.readAsText(file);
+  }
+
+  applyAppThemeMode();
+  updateCounter();
+  updateAuditBadge();
+  runDaily9PmBackupIfDue();
+
+  /* النسخ الاحتياطي التلقائي يومياً الساعة 9:00 مساءً */
+  function isAutoBackup9PmEnabled() {
+    return safeGetStorage('dimashqi_auto_backup_9pm', 'true') !== 'false';
+  }
+
+  function toggleAutoBackup9Pm(checked) {
+    safeSetStorage('dimashqi_auto_backup_9pm', checked ? 'true' : 'false');
+    renderDailyBackupsUI();
+  }
+
+  function getSavedDailyBackups() {
+    try {
+      const arr = JSON.parse(safeGetStorage('dimashqi_daily_backups', '[]') || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  async function runDaily9PmBackupIfDue() {
+    if (!isAutoBackup9PmEnabled()) return;
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour < 21) return; // قبل الساعة 9 مساءً
+
+    const todayStr = getTodayIsoDate();
+    const lastDone = safeGetStorage('dimashqi_last_auto_backup_date', '');
+    if (lastDone === todayStr) return;
+
+    const snapshot = {
+      date: todayStr,
+      time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
+      devices,
+      users: usersList,
+      appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
+      waConfig: getWaReportConfig()
+    };
+
+    let list = getSavedDailyBackups().filter(b => b.date !== todayStr);
+    list.unshift(snapshot);
+    list = list.slice(0, 7); // الاحتفاظ بآخر 7 أيام
+    safeSetStorage('dimashqi_daily_backups', JSON.stringify(list));
+    safeSetStorage('dimashqi_last_auto_backup_date', todayStr);
+
+    // حفظ نسخة احتياطية يومية في السحابة أيضاً
+    if (isCloudConfigured() && navigator.onLine) {
+      try {
+        const base = cleanSupabaseBaseUrl(cloudConfig.url);
+        const backupRoomId = `${getSupabaseRoomId()}_backup_${todayStr}`;
+        await fetch(`${base}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+          method: 'POST',
+          headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+          body: JSON.stringify({
+            room_id: backupRoomId,
+            data: snapshot,
+            updated_at: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    renderDailyBackupsUI();
+    showToast('💾 تم حفظ النسخة الاحتياطية اليومية (9:00 م)');
+  }
+
+  function downloadDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    const blob = new Blob([JSON.stringify(item, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `dimashqi_9pm_${dateStr}.json`;
+    a.click();
+  }
+
+  function restoreDailyBackupByDate(dateStr) {
+    const list = getSavedDailyBackups();
+    const item = list.find(b => b.date === dateStr);
+    if (!item) return;
+    showConfirm(`هل تريد استعادة نسخة يوم ${dateStr} (${(item.devices || []).length} جهاز)؟`, '💾', () => {
+      if (Array.isArray(item.devices)) devices = item.devices;
+      if (Array.isArray(item.users) && item.users.length > 0) {
+        usersList = item.users;
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      sanitizeReceiptIds();
+      applyAppThemeMode();
+  updateCounter();
   updateAuditBadge();
       applyUserPermissionsUI();
       pushToCloudIfConnected();
