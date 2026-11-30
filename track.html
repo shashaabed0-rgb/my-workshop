@@ -151,6 +151,18 @@
       background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
       border-radius: 9px; padding: 7px 10px; font-size: 12.5px; font-weight: 700;
     }
+    .ready-banner {
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border: 1.5px solid #6ee7b7;
+      color: #065f46;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
     .zoom-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.88); z-index: 999; display: none; align-items: center; justify-content: center; padding: 16px; }
     .zoom-overlay.open { display: flex; }
     .zoom-overlay img { max-width: 100%; max-height: 88vh; border-radius: 12px; }
@@ -208,7 +220,7 @@
     }
     function getStageInfo(item) {
       if (item.status === 'delivered') return { cls: 'st-delivered', text: 'تم التسليم' };
-      if (item.status === 'closed') return { cls: 'st-closed', text: 'جاهز للتسليم' };
+      if (item.status === 'closed') return { cls: 'st-closed', text: 'جاهز للتسليم الآن' };
       if (item.subStage === 'cost_check') return { cls: 'st-cost', text: 'فحص التكلفة' };
       if (item.subStage === 'in_maintenance') return { cls: 'st-maint', text: 'قيد الصيانة' };
       return { cls: 'st-open', text: 'قيد الفحص' };
@@ -409,7 +421,13 @@
                   <button type="button" class="btn-approve" onclick="approveCostForCode('${esc(it.trackCode)}', this)">موافق على التكلفة وبدء الصيانة</button>
                 </div>
               ` : ''}
-              ${(it.customerApproved || it.customerNote) ? `
+              ${it.status === 'closed' ? `
+                <div class="ready-banner">
+                  <span>✓</span>
+                  <span>تمت صيانة جهازك بنجاح وهو جاهز للتسليم الآن، تفضل بالاستلام.</span>
+                </div>
+              ` : ''}
+              ${(it.status === 'open' && it.subStage === 'in_maintenance' && (it.customerApproved || it.customerNote)) ? `
                 <div class="approved-note-badge">
                   ${it.customerApproved ? '✓ تمت الموافقة على التكلفة' : ''} ${it.customerNote ? '— ملاحظتك: ' + esc(it.customerNote) : ''}
                 </div>

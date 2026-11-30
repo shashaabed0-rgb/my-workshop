@@ -2274,7 +2274,7 @@
 
     <button type="button" class="sidebar-direct-btn" onclick="openAboutModal(); toggleSidebar();">
       <span class="drawer-header-right"><span class="drawer-icon">ℹ️</span><span>حول التطبيق</span></span>
-      <span style="font-size:11px; font-weight:800; color:#64748b;">v0.5.0</span>
+      <span style="font-size:11px; font-weight:800; color:#64748b;">v0.6.0</span>
     </button>
 
     <div class="sidebar-group-label" id="sidebarAdminGroupLabel">الإدارة والضبط</div>
@@ -2305,7 +2305,7 @@
       </div>
       <div style="text-align:center; padding:6px 0;">
         <div style="font-size:17px; font-weight:900; color:var(--accent-dark);">مركز الدمشقي للصيانة</div>
-        <div style="font-size:12.5px; font-weight:800; color:#64748b; margin-top:2px;">الإصدار v0.5.0</div>
+        <div style="font-size:12.5px; font-weight:800; color:#64748b; margin-top:2px;">الإصدار v0.6.0</div>
       </div>
       <div class="delivery-summary-box" style="font-size:12.5px; line-height:1.8;">
         <strong>أبرز الميزات:</strong><br>
@@ -4425,6 +4425,63 @@
   });
 
   /* كلمات نوع الجهاز الأفقية */
+
+  function getLearnedWorkKeywords() {
+    const set = new Set();
+    try {
+      const saved = JSON.parse(safeGetStorage('dimashqi_learned_work_keywords', '[]') || '[]');
+      if (Array.isArray(saved)) saved.forEach(k => { if (String(k).trim()) set.add(String(k).trim()); });
+    } catch (e) {}
+    devices.forEach(d => {
+      const w = String(d.workDone || '').trim();
+      if (w) {
+        w.split(/[\n،,]+/).forEach(part => {
+          const p = part.trim();
+          if (p && p.length >= 2 && p.length <= 40) set.add(p);
+        });
+      }
+    });
+    return Array.from(set).slice(0, 25);
+  }
+
+  function learnWorkKeywordsFromInput(workStr) {
+    const w = String(workStr || '').trim();
+    if (!w) return;
+    const list = getLearnedWorkKeywords();
+    w.split(/[\n،,]+/).forEach(part => {
+      const p = part.trim();
+      if (p && p.length >= 2 && p.length <= 40 && !list.includes(p)) list.unshift(p);
+    });
+    safeSetStorage('dimashqi_learned_work_keywords', JSON.stringify(list.slice(0, 30)));
+  }
+
+  function handleWorkKeywordInput(idx) {
+    const row = document.getElementById('workChips_' + idx);
+    const ta = document.getElementById('work_' + idx);
+    if (!row || !ta) return;
+    const kws = getLearnedWorkKeywords();
+    if (kws.length === 0) { row.classList.remove('open'); row.innerHTML = ''; return; }
+    const val = ta.value || '';
+    const lastToken = normalizeSearchText(val.split(/[\n،,]+/).pop() || '');
+    const matched = lastToken ? kws.filter(k => normalizeSearchText(k).includes(lastToken) && normalizeSearchText(k) !== lastToken) : kws;
+    row.innerHTML = '';
+    if (matched.length === 0) { row.classList.remove('open'); return; }
+    matched.forEach(kw => {
+      const chip = document.createElement('button');
+      chip.type = 'button'; chip.className = 'keyword-chip-pill'; chip.innerText = kw;
+      chip.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        const cur = ta.value.trim();
+        ta.value = cur ? (cur + '، ' + kw + ' ') : (kw + ' ');
+        autoSyncOpenFields(idx);
+        row.classList.remove('open');
+        setTimeout(() => ta.focus(), 10);
+      });
+      row.appendChild(chip);
+    });
+    row.classList.add('open');
+  }
+
   function getLearnedDeviceKeywords() {
     const set = new Set();
     try {
@@ -4726,10 +4783,10 @@
     const canShare = hasPermission('canShareReport');
     const card = document.createElement('div');
     card.id = `${mode}Card_${idx}`;
-    card.className = `device-card ${theme.cardClass} ${(d.customerApproved && d.status === 'open') ? 'card-approved' : ''} ${isExpanded ? 'expanded' : ''}`;
+    card.className = `device-card ${theme.cardClass} ${(d.customerApproved && d.status === 'open' && d.subStage === 'in_maintenance') ? 'card-approved' : ''} ${isExpanded ? 'expanded' : ''}`;
 
     const returnTxt = d.isReturn ? `<span class="return-text-plain">(مرتجع ${d.returnCount || 1})</span>` : '';
-    const custBadge = (d.customerType === 'فني' ? '<span class="badge-tech">فني</span>' : '') + ((d.customerApproved && d.status === 'open') ? ' <span class="badge-approved">✓ موافقة الزبون</span>' : '');
+    const custBadge = (d.customerType === 'فني' ? '<span class="badge-tech">فني</span>' : '') + ((d.customerApproved && d.status === 'open' && d.subStage === 'in_maintenance') ? ' <span class="badge-approved">✓ موافقة الزبون</span>' : '');
 
     const headerHtml = `
       <div class="card-collapsed-bar" onclick="toggleCardAccordion(this)">
@@ -4785,7 +4842,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12.5px;font-weight:800;color:#4338ca;">التكلفة التقديرية</span><button type="button" style="background:none;border:none;font-weight:bold;color:#4338ca;cursor:pointer;" onclick="document.getElementById('costBox_${idx}').classList.remove('open')">✕</button></div>
           <div class="search-bar"><input type="text" id="quickCostInput_${idx}" placeholder="المبلغ..." value="${escHtml(d.cost || '')}" oninput="autoSyncOpenFields(${idx})"><button type="button" class="btn-primary" style="width:auto;padding:0 16px;background:#4338ca;" onclick="saveQuickCostInline(${idx})">تثبيت</button></div>
         </div>
-        <div class="form-group"><label>الملاحظات / القطع</label><textarea id="work_${idx}" placeholder="اكتب ملاحظات الصيانة..." oninput="autoSyncOpenFields(${idx})">${escHtml(d.workDone || '')}</textarea></div>
+        <div class="form-group"><label>الملاحظات / القطع</label><textarea id="work_${idx}" placeholder="اكتب ملاحظات الصيانة..." oninput="autoSyncOpenFields(${idx}); handleWorkKeywordInput(${idx});" onfocus="handleWorkKeywordInput(${idx})">${escHtml(d.workDone || '')}</textarea><div id="workChips_${idx}" class="keyword-chips-row"></div></div>
         <div class="${canShare ? 'actions-row' : ''}">
           <button type="button" id="saveNotesBtn_${idx}" class="btn-primary btn-svg-inline" onclick="saveOpenCardNotes(${idx})">${svgSave}<span>حفظ</span></button>
           ${canShare ? `<button type="button" class="btn-share btn-svg-inline" onclick="shareDeviceReport(${idx}, false)">${svgShare}<span>مشاركة</span></button>` : ''}
@@ -4951,7 +5008,7 @@
   }
   function saveOpenCardNotes(idx) {
     autoSyncOpenFields(idx);
-    if (devices[idx]) { devices[idx].maintainedBy = getCurrentUser().name; devices[idx].updatedAt = Date.now(); }
+    if (devices[idx]) { learnWorkKeywordsFromInput(devices[idx].workDone); devices[idx].maintainedBy = getCurrentUser().name; devices[idx].updatedAt = Date.now(); }
     updateCounter(); markPendingAndPush();
     showToast('✅ تم الحفظ');
   }
@@ -4974,6 +5031,7 @@
     if (oldC !== newC) recordAuditEvent('cost', 'تعديل التكلفة النهائية', `وصل ${d.receiptId} (${d.name}): من (${oldC}) إلى (${newC})`, d.receiptId);
     recordAuditEvent('edit', 'انتهاء الصيانة', `وصل ${d.receiptId} (${d.name}) • التكلفة: ${newC}`, d.receiptId);
     d.workDone = document.getElementById('closeFilePartsInput').value.trim() || 'تمت الصيانة والفحص';
+    learnWorkKeywordsFromInput(d.workDone);
     d.cost = newC; d.status = 'closed'; d.subStage = 'closed'; d.dateClosed = getCleanDate(); d.maintainedBy = getCurrentUser().name; d.updatedAt = Date.now();
     appendDeviceWorkLog(d, 'انتهت الصيانة');
     hideCloseFileModal(); updateCounter(); markPendingAndPush(); refreshActiveViews();
