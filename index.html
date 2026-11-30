@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0284c7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -976,7 +976,7 @@
       display: none;
       flex-direction: column;
       gap: 10px;
-      padding: 12px 12px 28px 12px;
+      padding: 12px 12px 90px 12px;
       flex: 1;
       min-height: 0;
       overflow-y: auto;
@@ -4736,6 +4736,29 @@
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
   }
+
+
+  /* السماح بتحريك الصفحة بسلاسة أثناء فتح الكيبورد على الجوال */
+  if (window.visualViewport) {
+    const syncViewportHeight = () => {
+      const appEl = document.querySelector('.app-container');
+      if (!appEl) return;
+      if (window.visualViewport.height < window.innerHeight - 80) {
+        appEl.style.height = window.visualViewport.height + 'px';
+      } else {
+        appEl.style.height = '100%';
+      }
+    };
+    window.visualViewport.addEventListener('resize', syncViewportHeight);
+  }
+  document.addEventListener('focusin', (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+      setTimeout(() => {
+        try { e.target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
+      }, 250);
+    }
+  });
 
   window.addEventListener('DOMContentLoaded', () => {
     applyAppThemeMode();
