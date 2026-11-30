@@ -380,8 +380,12 @@
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        if (!data || !data.found || !Array.isArray(data.items) || data.items.length === 0) {
+        if (!data || !data.found) {
           area.innerHTML = '<div class="msg-box" style="color:#b91c1c;">لم يتم العثور على جهاز مطابق لهذا الرمز.</div>';
+          return;
+        }
+        if (!Array.isArray(data.items) || data.items.length === 0) {
+          area.innerHTML = '<div class="msg-box" style="color:#0369a1;">جميع أجهزتك تم تسليمها، ولا توجد أجهزة بالمحل حالياً.</div>';
           return;
         }
         let html = '';
