@@ -1512,7 +1512,7 @@
 <body>
 
 <div class="app-container">
-  <!-- صفحة تسجيل الدخول الإجبارية -->
+  <!-- صفحة تسجيل الدخول النظيفة -->
   <div class="login-page" id="loginPage">
     <div class="login-card">
       <div class="login-brand-head">
@@ -1520,36 +1520,25 @@
           <img id="loginLogoImg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f172a'/><path d='M36 10L20 34h12l-4 20 18-26H34l2-18z' fill='%2338bdf8'/></svg>" alt="شعار المركز">
         </div>
         <div class="login-title" id="loginAppTitle">مركز الدمشقي للصيانة</div>
-        <div class="login-sub">يرجى تسجيل الدخول للمتابعة</div>
+        <div class="login-sub">تسجيل الدخول</div>
       </div>
 
-      <div class="user-select-grid" id="loginUserGrid"></div>
-
       <div class="form-group">
-        <label>اسم الحساب (أو اختر من الأعلى)</label>
-        <input type="text" id="loginUsernameInput" placeholder="اكتب اسم المدير أو الموظف..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="loginUsernameInput" style="direction:ltr; text-align:left;" placeholder="example@domain.com" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
       </div>
 
       <div class="form-group">
         <label>كلمة المرور</label>
         <div class="login-pass-wrap">
-          <input type="text" id="loginPasswordInput" class="masked-secret-input" placeholder="أدخل كلمة المرور..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter') submitFullPageLogin()">
+          <input type="text" id="loginPasswordInput" class="masked-secret-input" style="direction:ltr; text-align:left;" placeholder="••••••••" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter') submitFullPageLogin()">
           <button type="button" class="toggle-pass-btn" onclick="toggleSecretVisibility('loginPasswordInput', this)">👁️</button>
         </div>
       </div>
 
       <div id="loginErrorMsg" style="display:none; color:var(--danger); font-size:12.5px; font-weight:800; text-align:center;"></div>
 
-      <button type="button" class="btn-primary" onclick="submitFullPageLogin()">🔓 تسجيل الدخول</button>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-        <button type="button" class="btn-edit" style="font-size:12px; padding:8px;" onclick="refreshAccountsFromCloudOnLogin()">🔄 تحديث الحسابات من السحابة</button>
-      </div>
-
-      <div class="login-default-hint" id="loginDefaultHintBox">
-        الحساب الافتراضي للمدير: الاسم <strong>المدير</strong> • كلمة المرور <strong>1234</strong><br>
-        (يمكن للمدير تغيير الاسم وكلمة المرور من الإعدادات)
-      </div>
+      <button type="button" class="btn-primary" onclick="submitFullPageLogin()">دخول</button>
     </div>
   </div>
 
@@ -1561,16 +1550,15 @@
       </div>
       <div class="title-stack">
         <div class="title" id="appTitleText">مركز الدمشقي للصيانة</div>
-        <div class="header-user-sub" onclick="logoutToLoginPage()">
+        <div class="header-user-sub" style="cursor:default;">
           <span id="headerUserBadge">👑 المدير</span>
-          <span style="color:#dc2626;">• خروج</span>
         </div>
       </div>
     </div>
     <div class="header-left">
-      <button type="button" class="cloud-pill-btn" id="headerCloudBtn" onclick="handleHeaderCloudClick()" title="حالة المزامنة السحابية">
-        <span id="headerCloudDot">⚪</span>
-        <span id="headerCloudText">محلي</span>
+      <button type="button" class="cloud-pill-btn online" id="headerCloudBtn" onclick="syncWithCloudNow(true)" title="حالة المزامنة التلقائية">
+        <span id="headerCloudDot">🟢</span>
+        <span id="headerCloudText">متزامن</span>
       </button>
       <div class="badge" id="deviceCount">بالمحل: 0</div>
     </div>
@@ -2047,8 +2035,12 @@
       </button>
       <div class="settings-drawer-body">
         <div class="form-group">
-          <label>اسم حساب المدير</label>
+          <label>اسم المدير</label>
           <input type="text" id="managerNameInput" autocomplete="off" placeholder="المدير">
+        </div>
+        <div class="form-group">
+          <label>إيميل الدخول للمدير</label>
+          <input type="email" id="managerEmailInput" style="direction:ltr; text-align:left;" autocomplete="off" placeholder="admin@dimashqi.com">
         </div>
         <div class="form-group">
           <label>كلمة مرور المدير (الحالية أو الجديدة)</label>
@@ -2063,7 +2055,11 @@
 
         <div class="form-group">
           <label>اسم الموظف</label>
-          <input type="text" id="newEmpName" placeholder="مثال: أحمد / محمد">
+          <input type="text" id="newEmpName" autocomplete="off" placeholder="مثال: أحمد / محمد">
+        </div>
+        <div class="form-group">
+          <label>إيميل الدخول للموظف</label>
+          <input type="email" id="newEmpEmail" style="direction:ltr; text-align:left;" autocomplete="off" placeholder="ahmad@dimashqi.com">
         </div>
         <div class="actions-row">
           <div class="form-group">
@@ -2403,6 +2399,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     {
       id: 'manager_1',
       name: 'المدير',
+      email: 'admin@dimashqi.com',
       title: 'مدير المركز',
       role: 'manager',
       pin: '1234',
@@ -2606,23 +2603,15 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     const lp = document.getElementById('loginPage');
     if (!lp) return;
     document.getElementById('loginErrorMsg').style.display = 'none';
+    document.getElementById('loginUsernameInput').value = '';
     document.getElementById('loginPasswordInput').value = '';
     const appTitle = safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة');
     const titleEl = document.getElementById('loginAppTitle');
     if (titleEl) titleEl.innerText = appTitle;
-
-    const mgr = usersList.find(u => u.role === 'manager') || DEFAULT_USERS[0];
-    const hintBox = document.getElementById('loginDefaultHintBox');
-    if (hintBox) {
-      if (mgr.name === 'المدير' && mgr.pin === '1234') {
-        hintBox.style.display = 'block';
-      } else {
-        hintBox.style.display = 'none';
-      }
-    }
-
-    renderLoginUserGrid();
     lp.classList.remove('hidden');
+    if (isCloudConfigured()) {
+      syncWithCloudNow(false);
+    }
   }
 
   function hideLoginPage() {
@@ -2637,59 +2626,31 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     });
   }
 
-  function renderLoginUserGrid() {
-    const grid = document.getElementById('loginUserGrid');
-    if (!grid) return;
-    grid.innerHTML = '';
-    const activeUsers = usersList.filter(u => u.active !== false);
-    if (!activeUsers.some(u => u.id === selectedAuthUserId) && activeUsers.length > 0) {
-      selectedAuthUserId = activeUsers[0].id;
-    }
-
-    activeUsers.forEach(u => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      const isMgr = u.role === 'manager';
-      btn.className = `user-pick-btn ${isMgr ? 'manager-pick' : ''} ${selectedAuthUserId === u.id ? 'selected' : ''}`;
-      btn.innerHTML = `
-        <span style="font-size:18px;">${isMgr ? '👑' : '🔧'}</span>
-        <span style="font-size:13px; font-weight:900; color:#0f172a;">${u.name}</span>
-        <span style="font-size:11px; font-weight:700; color:#64748b;">${isMgr ? 'المدير' : (u.title || 'موظف')}</span>
-      `;
-      btn.onclick = () => {
-        selectedAuthUserId = u.id;
-        document.getElementById('loginUsernameInput').value = u.name;
-        renderLoginUserGrid();
-        document.getElementById('loginPasswordInput').focus();
-      };
-      grid.appendChild(btn);
-    });
-
-    const curSel = activeUsers.find(u => u.id === selectedAuthUserId);
-    const unameInput = document.getElementById('loginUsernameInput');
-    if (unameInput && curSel && !unameInput.value.trim()) {
-      unameInput.value = curSel.name;
-    }
-  }
-
   function submitFullPageLogin() {
     const uname = (document.getElementById('loginUsernameInput').value || '').trim();
     const passVal = (document.getElementById('loginPasswordInput').value || '').trim();
     const errEl = document.getElementById('loginErrorMsg');
 
-    const normUname = normalizeSearchText(uname);
-    let target = usersList.find(u => u.active !== false && (normalizeSearchText(u.name) === normUname || (u.role === 'manager' && normUname === 'admin')));
-    if (!target && !uname) {
-      target = usersList.find(u => u.id === selectedAuthUserId && u.active !== false);
-    }
-
-    if (!target) {
-      errEl.innerText = '❌ اسم الحساب غير موجود أو معطّل';
+    if (!uname || !passVal) {
+      errEl.innerText = 'يرجى إدخال البريد الإلكتروني وكلمة المرور';
       errEl.style.display = 'block';
       return;
     }
-    if (String(target.pin || '') !== passVal) {
-      errEl.innerText = '❌ كلمة المرور غير صحيحة';
+
+    const normInput = uname.toLowerCase().trim();
+    const normArInput = normalizeSearchText(uname);
+    let target = usersList.find(u => {
+      if (u.active === false) return false;
+      const uEmail = String(u.email || '').toLowerCase().trim();
+      const uName = normalizeSearchText(u.name);
+      if (uEmail && uEmail === normInput) return true;
+      if (uName && uName === normArInput) return true;
+      if (u.role === 'manager' && (normInput === 'admin' || normInput === 'admin@dimashqi.com')) return true;
+      return false;
+    });
+
+    if (!target || String(target.pin || '') !== passVal) {
+      errEl.innerText = 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
       errEl.style.display = 'block';
       return;
     }
@@ -2699,32 +2660,29 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     hideLoginPage();
     applyUserPermissionsUI();
     goHome();
-    showToast(`مرحباً ${target.name} 👋`);
-  }
-
-  async function refreshAccountsFromCloudOnLogin() {
-    if (!isCloudConfigured()) {
-      showToast('⚠️ السحابة غير مفعّلة');
-      return;
-    }
-    lastSyncedRemoteUpdatedAt = 0;
-    await syncWithCloudNow(true);
-    renderLoginUserGrid();
+    showToast(`مرحباً ${target.name}`);
   }
 
   /* إدارة الموظفين من صفحة الإعدادات */
   function updateManagerAccount() {
     if (!isManager()) return;
     const nameEl = document.getElementById('managerNameInput');
+    const emailEl = document.getElementById('managerEmailInput');
     const pinEl = document.getElementById('managerPinInput');
     const newName = (nameEl.value || '').trim();
+    const newEmail = (emailEl.value || '').trim();
     const newPin = (pinEl.value || '').trim();
 
     if (!newName) {
-      showFieldError(nameEl, '⚠️ اكتب اسم حساب المدير');
+      showFieldError(nameEl, '⚠️ اكتب اسم المدير');
       return;
     }
     clearFieldError(nameEl);
+    if (!newEmail) {
+      showFieldError(emailEl, '⚠️ اكتب إيميل الدخول للمدير');
+      return;
+    }
+    clearFieldError(emailEl);
     if (!newPin || newPin.length < 3) {
       showFieldError(pinEl, '⚠️ أدخل كلمة مرور من 3 أحرف/أرقام على الأقل');
       return;
@@ -2734,6 +2692,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     const mgr = usersList.find(u => u.role === 'manager');
     if (mgr) {
       mgr.name = newName;
+      mgr.email = newEmail;
       mgr.pin = newPin;
       saveUsersState();
       applyUserPermissionsUI();
@@ -2744,21 +2703,26 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
   function addNewEmployee() {
     if (!isManager()) return;
     const nameEl = document.getElementById('newEmpName');
+    const emailEl = document.getElementById('newEmpEmail');
     const titleEl = document.getElementById('newEmpTitle');
     const pinEl = document.getElementById('newEmpPin');
 
     const name = nameEl.value.trim();
+    const email = emailEl.value.trim();
     const title = titleEl.value.trim() || 'فني صيانة';
     const pin = pinEl.value.trim();
 
     if (!name) { showFieldError(nameEl, '⚠️ اكتب اسم الموظف'); return; }
     clearFieldError(nameEl);
-    if (!pin) { showFieldError(pinEl, '⚠️ حدد رمز PIN للموظف'); return; }
+    if (!email) { showFieldError(emailEl, '⚠️ اكتب إيميل الدخول للموظف'); return; }
+    clearFieldError(emailEl);
+    if (!pin) { showFieldError(pinEl, '⚠️ حدد كلمة مرور للموظف'); return; }
     clearFieldError(pinEl);
 
     const newEmp = {
       id: 'emp_' + Date.now(),
       name,
+      email,
       title,
       role: 'employee',
       pin,
@@ -2776,6 +2740,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     usersList.push(newEmp);
     saveUsersState();
     nameEl.value = '';
+    emailEl.value = '';
     pinEl.value = '';
     renderStaffListUI();
     showToast(`✅ تمت إضافة الموظف (${name})`);
@@ -2809,9 +2774,11 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
   function renderStaffListUI() {
     const container = document.getElementById('staffListContainer');
     const mgrName = document.getElementById('managerNameInput');
+    const mgrEmail = document.getElementById('managerEmailInput');
     const mgrPin = document.getElementById('managerPinInput');
     const mgr = usersList.find(u => u.role === 'manager');
     if (mgrName && mgr) mgrName.value = mgr.name || 'المدير';
+    if (mgrEmail && mgr) mgrEmail.value = mgr.email || 'admin@dimashqi.com';
     if (mgrPin && mgr) mgrPin.value = mgr.pin || '1234';
 
     if (!container) return;
@@ -2839,7 +2806,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
         <div class="staff-card-top">
           <div>
             <div style="font-size:13.5px; font-weight:900; color:#0f172a;">🔧 ${emp.name} ${emp.active === false ? '<span style="color:#dc2626;">(معطّل)</span>' : ''}</div>
-            <div style="font-size:11.5px; font-weight:700; color:#475569;">${emp.title || 'فني'} • PIN: <span style="direction:ltr;">${emp.pin}</span></div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;">${emp.email || emp.name} • ${emp.title || 'فني'} • كلمة المرور: <span style="direction:ltr;">${emp.pin}</span></div>
           </div>
           <div style="display:flex; gap:5px;">
             <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="toggleEmployeeActive('${emp.id}')">${emp.active === false ? 'تفعيل' : 'تعطيل'}</button>
@@ -2890,19 +2857,21 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     const bannerText = document.getElementById('cloudSectionStatusText');
     const lastSyncEl = document.getElementById('cloudLastSyncText');
 
+    if (!navigator.onLine) state = 'error';
+
     if (!isCloudConfigured()) {
       if (btn) btn.className = 'cloud-pill-btn';
       if (dot) dot.innerText = '⚪';
       if (txt) txt.innerText = 'محلي';
       if (banner) banner.className = 'cloud-status-banner local';
-      if (bannerText) bannerText.innerText = '⚪ الوضع المحلي (غير متصل بالسحابة)';
+      if (bannerText) bannerText.innerText = '⚪ الوضع المحلي';
       return;
     }
 
     if (state === 'syncing') {
       if (btn) btn.className = 'cloud-pill-btn syncing';
-      if (dot) dot.innerText = '🔄';
-      if (txt) txt.innerText = 'مزامنة';
+      if (dot) dot.innerText = '🟡';
+      if (txt) txt.innerText = 'جاري المزامنة';
       return;
     }
 
@@ -2911,17 +2880,25 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       if (dot) dot.innerText = '🔴';
       if (txt) txt.innerText = 'غير متصل';
       if (banner) banner.className = 'cloud-status-banner error';
-      if (bannerText) bannerText.innerText = '🔴 تعذر الاتصال بالسحابة (يعمل محلياً)';
+      if (bannerText) bannerText.innerText = '🔴 لا يوجد اتصال بالإنترنت (يعمل محلياً)';
       return;
     }
 
     if (btn) btn.className = 'cloud-pill-btn online';
     if (dot) dot.innerText = '🟢';
-    if (txt) txt.innerText = 'سحابي';
+    if (txt) txt.innerText = 'متزامن';
     if (banner) banner.className = 'cloud-status-banner connected';
-    if (bannerText) bannerText.innerText = `🟢 متصل بالسحابة (غرفة: ${cloudConfig.room})`;
+    if (bannerText) bannerText.innerText = `🟢 متزامن مع جميع الأجهزة`;
     if (lastSyncEl && detailText) lastSyncEl.innerText = detailText;
   }
+
+  window.addEventListener('online', () => {
+    updateCloudStatusUI('syncing');
+    syncWithCloudNow(false);
+  });
+  window.addEventListener('offline', () => {
+    updateCloudStatusUI('error');
+  });
 
   function handleHeaderCloudClick() {
     if (isCloudConfigured()) {
@@ -3063,6 +3040,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
         })
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
+      lastSyncedRemoteUpdatedAt = payload.updatedAt;
       const nowTime = new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' });
       updateCloudStatusUI('online', `آخر مزامنة: ${nowTime}`);
     } catch (e) {
@@ -3114,9 +3092,7 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
       if (Array.isArray(remote.users) && remote.users.length > 0) {
         usersList = remote.users;
         safeSetStorage('dimashqi_users', JSON.stringify(usersList));
-        if (!document.getElementById('loginPage').classList.contains('hidden')) {
-          renderLoginUserGrid();
-        }
+
       }
       if (typeof remote.requireLoginOnOpen === 'boolean') {
         requireLoginOnOpen = remote.requireLoginOnOpen;
@@ -3833,12 +3809,30 @@ create policy "Allow public read write" on dimashqi_sync for all using (true) wi
     renderAllDevices();
   }
 
+  function getCurrentlyExpandedIdx(containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return null;
+    const expanded = container.querySelector('.device-card.expanded');
+    if (!expanded || !expanded.id) return null;
+    const parts = expanded.id.split('_');
+    const idx = parseInt(parts[parts.length - 1], 10);
+    return isNaN(idx) ? null : idx;
+  }
+
   function refreshActiveViews(keepDevIdx = null) {
+    const activeEl = document.activeElement;
+    const isTypingInOpenCard = activeEl && activeEl.closest && activeEl.closest('#openDevicesList');
+
     handleQuickSearch(keepDevIdx);
-    renderOpenDevices(false, keepDevIdx);
+    if (!isTypingInOpenCard) {
+      const openKeep = keepDevIdx !== null ? keepDevIdx : getCurrentlyExpandedIdx('openDevicesList');
+      renderOpenDevices(false, openKeep);
+    }
     renderDeliverDevices(false, keepDevIdx);
-    renderAllDevices(keepDevIdx);
-    renderDebtDevices(keepDevIdx);
+    const allKeep = keepDevIdx !== null ? keepDevIdx : getCurrentlyExpandedIdx('allDevicesList');
+    renderAllDevices(allKeep);
+    const debtKeep = keepDevIdx !== null ? keepDevIdx : getCurrentlyExpandedIdx('debtDevicesList');
+    renderDebtDevices(debtKeep);
   }
 
   function toggleCardAccordion(headerEl) {
