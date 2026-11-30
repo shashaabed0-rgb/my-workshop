@@ -2794,9 +2794,28 @@
   /* =========================================================
      3. جلسة Supabase Auth والصلاحيات
      ========================================================= */
+  const PRIMARY_MANAGER_EMAIL = 'shashaabed0@gmail.com';
+
   function getCurrentUser() {
     const email = authSession && authSession.email ? authSession.email.toLowerCase().trim() : '';
     let u = usersList.find(x => String(x.email || '').toLowerCase().trim() === email);
+    if (email === PRIMARY_MANAGER_EMAIL) {
+      if (!u) {
+        u = {
+          id: 'manager_1', name: 'المدير العام', email, title: 'المدير العام',
+          role: 'manager', active: true,
+          perms: { canReceive: true, canMaintain: true, canDeliver: true, canEdit: true, canDelete: true, canViewDebt: true, canShareReport: true }
+        };
+        usersList = [u, ...usersList.filter(x => x.id !== 'manager_1' && x.role !== 'manager')];
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      } else if (u.role !== 'manager') {
+        u.role = 'manager';
+        u.active = true;
+        u.perms = { canReceive: true, canMaintain: true, canDeliver: true, canEdit: true, canDelete: true, canViewDebt: true, canShareReport: true };
+        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      }
+      return u;
+    }
     if (!u && email) {
       const hasAnyManager = usersList.some(x => x.role === 'manager');
       if (!hasAnyManager) {
