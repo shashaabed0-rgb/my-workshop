@@ -68,7 +68,7 @@
 
     .app-container {
       width: 100%;
-      max-width: 1080px;
+      max-width: 100%;
       height: 100%;
       background: var(--app-bg);
       position: relative;
@@ -76,61 +76,99 @@
       flex-direction: column;
       overflow: hidden;
       overscroll-behavior: none;
-      box-shadow: 0 0 24px rgba(0,0,0,0.18);
     }
 
     .home-actions-grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 10px;
+      flex: 1;
+      align-content: start;
+    }
+
+    .action-card.debt-card {
+      background: linear-gradient(145deg, #ffffff, #fef2f2);
+      border-color: #fca5a5;
     }
 
     .home-stats-section {
-      margin-top: 4px;
+      margin-top: auto;
+      padding-top: 8px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
     .home-stats-title {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       color: var(--text-muted);
       padding: 0 2px;
     }
     .home-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 7px;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
     }
     .home-stat-tile {
+      flex: 1 0 auto;
+      min-width: 96px;
       background: #ffffff;
       border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+      text-align: center;
+    }
+    .home-stat-tile:active { transform: scale(0.97); }
+    .home-stat-tile.st-shop { border-bottom: 3.5px solid #0284c7; }
+    .home-stat-tile.st-open { border-bottom: 3.5px solid #d97706; }
+    .home-stat-tile.st-ready { border-bottom: 3.5px solid #16a34a; }
+    .home-stat-tile.st-delivered { border-bottom: 3.5px solid #64748b; }
+    .home-stat-tile.st-debt { border-bottom: 3.5px solid #dc2626; }
+    .home-stat-tile.st-total { border-bottom: 3.5px solid #0f172a; }
+    .home-stat-label { font-size: 11.5px; font-weight: 800; color: #475569; white-space: nowrap; }
+    .home-stat-val { font-size: 15.5px; font-weight: 900; color: #0f172a; }
+
+    .prev-debt-alert-box {
+      background: #fef2f2;
+      border: 1.5px solid #f87171;
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .prev-debt-item {
+      background: #ffffff;
+      border: 1px solid #fecaca;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #7f1d1d;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      cursor: pointer;
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+      gap: 6px;
     }
-    .home-stat-tile:active { transform: scale(0.98); }
-    .home-stat-tile.st-shop { border-right: 4px solid #0284c7; }
-    .home-stat-tile.st-open { border-right: 4px solid #d97706; }
-    .home-stat-tile.st-ready { border-right: 4px solid #16a34a; }
-    .home-stat-tile.st-delivered { border-right: 4px solid #64748b; }
-    .home-stat-tile.st-debt { border-right: 4px solid #dc2626; }
-    .home-stat-tile.st-total { border-right: 4px solid #0f172a; }
-    .home-stat-label { font-size: 12.5px; font-weight: 800; color: #334155; }
-    .home-stat-val { font-size: 16px; font-weight: 900; color: #0f172a; }
 
     @media (min-width: 768px) {
       .home-actions-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         gap: 14px;
-      }
-      .home-stats-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
       }
       .cards-list-container {
         display: grid;
@@ -138,11 +176,8 @@
         align-items: start;
         gap: 12px;
       }
-      #quickSearchResults {
-        display: none;
-      }
       .receive-form-card {
-        max-width: 680px;
+        max-width: 760px;
         width: 100%;
         margin: 0 auto;
       }
@@ -2047,6 +2082,11 @@
         <div class="action-icon">✅</div>
         <div class="action-title">تسليم الجهاز</div>
       </div>
+
+      <div class="action-card debt-card" id="homeCardDebt" onclick="openDebtDevicesSection()">
+        <div class="action-icon">📒</div>
+        <div class="action-title" style="color:#b91c1c;">ملفات الدين</div>
+      </div>
     </div>
 
     <div class="home-stats-section">
@@ -2419,11 +2459,7 @@
       </div>
       <div id="autoBackupStatusText" style="font-size:12px; font-weight:700; color:#475569;"></div>
 
-      <button type="button" class="btn-primary" onclick="exportBackup()">⬇️ تحميل نسخة احتياطية الآن (JSON)</button>
-      <div class="form-group" style="margin-top:4px;">
-        <label>استعادة نسخة احتياطية من ملف</label>
-        <input type="file" accept=".json" onchange="importBackup(event)">
-      </div>
+
     </div>
 
     <div class="settings-box">
@@ -2614,6 +2650,8 @@
     if (debtStatRow) debtStatRow.style.display = showDebt ? 'flex' : 'none';
     const homeDebtTile = document.getElementById('homeStatDebtTile');
     if (homeDebtTile) homeDebtTile.style.display = showDebt ? 'flex' : 'none';
+    const homeDebtCard = document.getElementById('homeCardDebt');
+    if (homeDebtCard) homeDebtCard.style.display = showDebt ? 'flex' : 'none';
 
     const settingsBtn = document.getElementById('sidebarSettingsBtn');
     if (settingsBtn) settingsBtn.style.display = mgr ? 'flex' : 'none';
@@ -2855,6 +2893,17 @@
     showToast(`✅ تمت إضافة الموظف (${name})`);
   }
 
+  function toggleEmployeeDebtPerm(empId) {
+    if (!isManager()) return;
+    const emp = usersList.find(u => u.id === empId && u.role !== 'manager');
+    if (!emp) return;
+    if (!emp.perms) emp.perms = {};
+    emp.perms.canViewDebt = !emp.perms.canViewDebt;
+    saveUsersState();
+    renderStaffListUI();
+    showToast(emp.perms.canViewDebt ? '✅ تم إظهار ملف الدين للموظف' : '🔒 تم إخفاء ملف الدين عن الموظف');
+  }
+
   function toggleEmployeeActive(empId) {
     if (!isManager()) return;
     const emp = usersList.find(u => u.id === empId && u.role !== 'manager');
@@ -2918,8 +2967,9 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">${emp.email || emp.name} • ${emp.title || 'فني'} • كلمة المرور: <span style="direction:ltr;">${emp.pin}</span></div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="toggleEmployeeActive('${emp.id}')">${emp.active === false ? 'تفعيل' : 'تعطيل'}</button>
-            <button type="button" class="btn-mini-del" style="padding:5px 9px; font-size:11.5px;" onclick="deleteEmployee('${emp.id}')">🗑️</button>
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 8px; font-size:11px;" onclick="toggleEmployeeDebtPerm('${emp.id}')">${p.canViewDebt ? '📒 إخفاء الدين' : '📒 إظهار الدين'}</button>
+            <button type="button" class="btn-edit" style="width:auto; padding:5px 8px; font-size:11px;" onclick="toggleEmployeeActive('${emp.id}')">${emp.active === false ? 'تفعيل' : 'تعطيل'}</button>
+            <button type="button" class="btn-mini-del" style="padding:5px 8px; font-size:11px;" onclick="deleteEmployee('${emp.id}')">🗑️</button>
           </div>
         </div>
         <div class="perm-chips-row">${permBadges || '<span style="font-size:11px; color:#64748b;">بدون صلاحيات</span>'}</div>
@@ -3264,7 +3314,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
@@ -4449,7 +4499,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
@@ -5010,7 +5060,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
@@ -5185,7 +5235,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
@@ -5732,7 +5782,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
@@ -5906,7 +5956,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
@@ -6071,7 +6121,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
@@ -6229,7 +6279,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
@@ -6428,7 +6478,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
@@ -6587,7 +6637,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
@@ -6759,7 +6809,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
@@ -6889,12 +6939,38 @@
     const dev = devices[devIdx];
     if (!dev) return;
 
+    const normCust = normalizeSearchText(dev.name);
+    const prevDebts = devices.filter(x =>
+      x.status === 'delivered' &&
+      x.paymentStatus === 'debt' &&
+      String(x.receiptId) !== String(dev.receiptId) &&
+      normCust &&
+      normalizeSearchText(x.name) === normCust
+    );
+
+    let prevDebtHtml = '';
+    if (prevDebts.length > 0) {
+      const itemsHtml = prevDebts.map(pd => `
+        <div class="prev-debt-item">
+          <span>وصل ${pd.receiptId} • ${pd.deviceType || 'جهاز'}</span>
+          <span style="color:#b91c1c; font-weight:900;">${pd.cost || 'غير محدد'}</span>
+        </div>
+      `).join('');
+      prevDebtHtml = `
+        <div class="prev-debt-alert-box" style="margin-top:8px;">
+          <div style="font-size:12px; font-weight:900; color:#b91c1c;">⚠️ ديون سابقة غير مسددة (${prevDebts.length}):</div>
+          ${itemsHtml}
+        </div>
+      `;
+    }
+
     document.getElementById('deliveryPaymentDeviceIndex').value = devIdx;
     document.getElementById('deliveryModalReceiptLabel').innerText = dev.receiptId;
     document.getElementById('deliveryModalSummary').innerHTML = `
-      <div>الزبون: <strong>${dev.name || '-'}</strong></div>
+      <div>الاسم: <strong>${dev.name || '-'}</strong> (${normalizeCustomerType(dev.customerType)})</div>
       <div>الجهاز: <strong>${dev.deviceType || '-'}</strong></div>
       <div>التكلفة: <strong style="color:#6b21a8;">${dev.cost || 'غير محددة'}</strong></div>
+      ${prevDebtHtml}
     `;
     document.getElementById('deliveryPaymentModal').classList.add('open');
   }
@@ -7051,7 +7127,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
@@ -7213,7 +7289,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
@@ -7593,7 +7669,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
@@ -7767,7 +7843,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
@@ -8032,7 +8108,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
@@ -8186,7 +8262,7 @@
             <div style="font-size:11.5px; font-weight:700; color:#475569;">الأجهزة: ${(b.devices || []).length}</div>
           </div>
           <div style="display:flex; gap:5px;">
-            <button type="button" class="btn-edit" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="downloadDailyBackupByDate('${b.date}')">⬇️ تنزيل</button>
+            
             <button type="button" class="btn-success" style="width:auto; padding:5px 9px; font-size:11.5px;" onclick="restoreDailyBackupByDate('${b.date}')">استعادة</button>
           </div>
         </div>
