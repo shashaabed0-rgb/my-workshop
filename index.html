@@ -2045,7 +2045,8 @@
       gap: 1px;
     }
     .ro-lbl { font-size: 11px; font-weight: 700; color: #64748b; }
-    .ro-val { font-size: 13px; font-weight: 800; color: #0f172a; word-break: break-word; }
+    .ro-val { font-size: 13px; font-weight: 800; color: #0f172a; word-break: break-word; text-align: right; width: 100%; }
+    .ro-val.date-text { direction: ltr; text-align: right; }
     body.dark-mode .ro-val { color: #f1f5f9; }
     .ro-divider { border: none; border-top: 1px dashed #cbd5e1; margin: 1px 0; }
     body.dark-mode .ro-divider { border-top-color: #334155; }
@@ -2240,7 +2241,7 @@
 
     <button type="button" class="sidebar-direct-btn" onclick="openAboutModal(); toggleSidebar();">
       <span class="drawer-header-right"><span class="drawer-icon">ℹ️</span><span>حول التطبيق</span></span>
-      <span style="font-size:11px; font-weight:800; color:#64748b;">v0.2.0</span>
+      <span style="font-size:11px; font-weight:800; color:#64748b;">v0.3.0</span>
     </button>
 
     <div class="sidebar-group-label" id="sidebarAdminGroupLabel">الإدارة والضبط</div>
@@ -2271,7 +2272,7 @@
       </div>
       <div style="text-align:center; padding:6px 0;">
         <div style="font-size:17px; font-weight:900; color:var(--accent-dark);">مركز الدمشقي للصيانة</div>
-        <div style="font-size:12.5px; font-weight:800; color:#64748b; margin-top:2px;">الإصدار v0.2.0</div>
+        <div style="font-size:12.5px; font-weight:800; color:#64748b; margin-top:2px;">الإصدار v0.3.0</div>
       </div>
       <div class="delivery-summary-box" style="font-size:12.5px; line-height:1.8;">
         <strong>أبرز الميزات:</strong><br>
@@ -2597,11 +2598,10 @@
       </div>
 
       <div class="form-group">
-        <label>تصنيف الزبون</label>
-        <div class="type-selector-row" style="margin-bottom:0;">
-          <button type="button" class="type-btn active-normal" id="btnNormalCust" onclick="setCustomerType('زبون')">زبون</button>
-          <button type="button" class="type-btn" id="btnTechCust" onclick="setCustomerType('فني')">فني</button>
-        </div>
+        <button type="button" class="type-btn" id="btnTechCust" style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px;" onclick="toggleTechCustomerType()">
+          <span>تصنيف الجهاز: <strong>فني</strong> (اضغط للتبديل)</span>
+          <span id="techToggleBadge" style="font-size:12px; padding:2px 9px; border-radius:12px; background:#e2e8f0; color:#475569;">عادي</span>
+        </button>
         <input type="hidden" id="customerTypeInput" value="زبون">
       </div>
 
@@ -3848,10 +3848,6 @@
 
   function updateAuditBadge() {
     pruneOldAuditLogs();
-    const b = document.getElementById('sidebarAuditCountBadge');
-    if (b) b.innerText = auditLogs.length;
-    const lbl = document.getElementById('auditCountLabel');
-    if (lbl) lbl.innerText = `${auditLogs.length} حركة`;
   }
 
   function openAuditSection() {
@@ -4191,8 +4187,18 @@
   function setCustomerType(type) {
     const norm = normalizeCustomerType(type);
     document.getElementById('customerTypeInput').value = norm;
-    document.getElementById('btnNormalCust').className = norm === 'زبون' ? 'type-btn active-normal' : 'type-btn';
-    document.getElementById('btnTechCust').className = norm === 'فني' ? 'type-btn active-tech' : 'type-btn';
+    const btn = document.getElementById('btnTechCust');
+    const badge = document.getElementById('techToggleBadge');
+    if (btn) btn.className = norm === 'فني' ? 'type-btn active-tech' : 'type-btn';
+    if (badge) {
+      badge.innerText = norm === 'فني' ? 'فني ✓' : 'غير محدد';
+      badge.style.background = norm === 'فني' ? 'rgba(255,255,255,0.25)' : '#e2e8f0';
+      badge.style.color = norm === 'فني' ? '#ffffff' : '#475569';
+    }
+  }
+  function toggleTechCustomerType() {
+    const cur = document.getElementById('customerTypeInput').value;
+    setCustomerType(cur === 'فني' ? 'زبون' : 'فني');
   }
 
   function generateTrackCode() {
@@ -4746,7 +4752,7 @@
   }
 
   function renderOpenDevices(auto = false, keep = null) { renderDeviceListSection('openDevicesList', 'open', d => d.status === 'open', 'searchOpenInput', auto, keep); }
-  function renderDeliverDevices(auto = false, keep = null) { renderDeviceListSection('deliverDevicesList', 'deliver', d => d.status !== 'delivered', 'searchDeliverInput', auto, keep); }
+  function renderDeliverDevices(auto = false, keep = null) { renderDeviceListSection('deliverDevicesList', 'deliver', d => d.status === 'closed', 'searchDeliverInput', auto, keep); }
   function renderDebtDevices(keep = null) { renderDeviceListSection('debtDevicesList', 'debt', d => d.status === 'delivered' && d.paymentStatus === 'debt', 'searchDebtInput', false, keep); }
   function renderAllDevices(keep = null) {
     renderDeviceListSection('allDevicesList', 'all', d => {
