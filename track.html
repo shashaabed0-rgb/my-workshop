@@ -205,16 +205,15 @@
   </div>
 
   <script>
-    function _d(b) {
-      try {
-        const raw = atob(b); let out = '';
-        for (let i = 0; i < raw.length; i++) out += String.fromCharCode(raw.charCodeAt(i) ^ 73);
-        return out;
-      } catch (e) { return ''; }
-    }
-    const SB_URL = _d('IT09OTpzZmY/KyAqISAoJzkxLCgwODs/LS08MWc6PDkoKyg6LGcqJg==');
-    const SB_KEY = _d('OisWOTwrJSA6ISgrJSwWZAITLB4gKA17GXkKfgsKcBg8Ai4LLhYDMB95PCh/ew==');
+    const SB_URL = 'https://vbichianpxeayqrvddux.supabase.co';
+    const SB_KEY = 'sb_publishable_-KZeWiaD2P0C7BC9QuKgBg_JyV0ua62';
 
+    function safeHttpUrl(u) {
+      const s = String(u || '').trim();
+      if (!s) return '';
+      if (/^https?:\/\//i.test(s)) return s;
+      return '';
+    }
     function esc(s) {
       return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
@@ -253,9 +252,9 @@
         const links = [];
         if (info.phone1) links.push({ cls: 'sb-phone', href: 'tel:' + info.phone1, icon: svgPhone, label: info.phone1 });
         if (info.phone2) links.push({ cls: 'sb-phone', href: 'tel:' + info.phone2, icon: svgPhone, label: info.phone2 });
-        if (info.facebook) links.push({ cls: 'sb-fb', href: info.facebook, icon: svgFb, label: 'فيسبوك', ext: true });
-        if (info.instagram) links.push({ cls: 'sb-ig', href: info.instagram, icon: svgIg, label: 'إنستغرام', ext: true });
-        if (info.waGroup) links.push({ cls: 'sb-wa', href: info.waGroup, icon: svgWa, label: 'مجموعة الواتساب', ext: true });
+        if (safeHttpUrl(info.facebook)) links.push({ cls: 'sb-fb', href: safeHttpUrl(info.facebook), icon: svgFb, label: 'فيسبوك', ext: true });
+        if (safeHttpUrl(info.instagram)) links.push({ cls: 'sb-ig', href: safeHttpUrl(info.instagram), icon: svgIg, label: 'إنستغرام', ext: true });
+        if (safeHttpUrl(info.waGroup)) links.push({ cls: 'sb-wa', href: safeHttpUrl(info.waGroup), icon: svgWa, label: 'مجموعة الواتساب', ext: true });
         if (links.length > 0) {
           const sGrid = document.getElementById('publicSocialGrid');
           sGrid.innerHTML = links.map(l => `<a class="social-pill ${l.cls}" href="${esc(l.href)}" ${l.ext ? 'target="_blank" rel="noopener"' : ''}>${l.icon}<span>${esc(l.label)}</span></a>`).join('');
@@ -380,6 +379,10 @@
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
+        if (data && data.rate_limited) {
+          area.innerHTML = '<div class="msg-box" style="color:#b91c1c;">تم تجاوز عدد المحاولات المسموح، يرجى الانتظار دقيقة.</div>';
+          return;
+        }
         if (!data || !data.found) {
           area.innerHTML = '<div class="msg-box" style="color:#b91c1c;">لم يتم العثور على جهاز مطابق لهذا الرمز.</div>';
           return;

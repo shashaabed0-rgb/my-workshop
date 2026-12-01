@@ -1,6 +1,9 @@
-# مركز الدمشقي للصيانة (Supabase Auth + RLS + Offline PWA)
+# مركز الدمشقي للصيانة (النسخة المحصّنة v1.0.0)
 
-## 1. إعداد Supabase (مرة واحدة)
-1. نفّذ ملف `dimashqi_supabase_setup.sql` داخل **SQL Editor** في Supabase.
-2. من **Authentication → Providers → Email**: أوقف خيار **Confirm email**.
-3. من **Authentication → Users → Add User**: أنشئ حساب **المدير** (الإيميل وكلمة المرور) ثم سجّل الدخول به في التطبيق.
+## خطوات الإعداد الأمني في Supabase (مرة واحدة)
+1. افتح **SQL Editor** في Supabase ونفّذ ملف `supabase_security_setup.sql` المرفق داخل هذه الحزمة (يقوم بإنشاء الجداول المنفصلة، تفعيل سياسات RLS الصارمة، وترحيل بياناتك السابقة تلقائياً).
+2. من **Authentication ← Providers ← Email**:
+   - أوقف **Allow new users to sign up** (لمنع أي شخص غريب من إنشاء حساب).
+3. لإضافة موظف جديد:
+   - أنشئ حسابه (الإيميل وكلمة المرور) من **Authentication ← Users ← Add User**.
+   - افتح التطبيق بحساب المدير ← **إعدادات الإدارة** ← اضغط **جلب الموظفين الجدد من Supabase** وحدد صلاحياته.

@@ -2274,7 +2274,7 @@
 
     <button type="button" class="sidebar-direct-btn" onclick="openAboutModal(); toggleSidebar();">
       <span class="drawer-header-right"><span class="drawer-icon">ℹ️</span><span>حول التطبيق</span></span>
-      <span style="font-size:11px; font-weight:800; color:#64748b;">v0.7.0</span>
+      <span style="font-size:11px; font-weight:800; color:#64748b;">v1.0.0</span>
     </button>
 
     <div class="sidebar-group-label" id="sidebarAdminGroupLabel">الإدارة والضبط</div>
@@ -2305,7 +2305,7 @@
       </div>
       <div style="text-align:center; padding:6px 0;">
         <div style="font-size:17px; font-weight:900; color:var(--accent-dark);">مركز الدمشقي للصيانة</div>
-        <div style="font-size:12.5px; font-weight:800; color:#64748b; margin-top:2px;">الإصدار v0.7.0</div>
+        <div style="font-size:12.5px; font-weight:800; color:#64748b; margin-top:2px;">الإصدار v1.0.0</div>
       </div>
       <div class="delivery-summary-box" style="font-size:12.5px; line-height:1.8;">
         <strong>أبرز الميزات:</strong><br>
@@ -2787,42 +2787,10 @@
 
         <hr class="settings-inner-divider">
         <div style="font-size:13px; font-weight:900; color:#b45309;">➕ إضافة موظف جديد:</div>
-
-        <div class="form-group">
-          <label>اسم الموظف</label>
-          <input type="text" id="newEmpName" autocomplete="off" placeholder="مثال: أحمد / محمد">
+        <div style="font-size:12px; font-weight:700; color:#475569; line-height:1.6;">
+          لحماية النظام ومنع التسجيل العشوائي، أضف حساب الموظف (الإيميل وكلمة المرور) من لوحة <strong>Supabase → Authentication → Users</strong> ثم اضغط الزر التالي لجلبه وتحديد صلاحياته:
         </div>
-        <div class="form-group">
-          <label>إيميل الدخول للموظف</label>
-          <input type="email" id="newEmpEmail" style="direction:ltr; text-align:left;" autocomplete="off" placeholder="ahmad@dimashqi.com">
-        </div>
-        <div class="actions-row">
-          <div class="form-group">
-            <label>المسمى</label>
-            <input type="text" id="newEmpTitle" placeholder="فني صيانة" value="فني صيانة">
-          </div>
-          <div class="form-group">
-            <label>كلمة المرور (6 أحرف+)</label>
-            <input type="text" id="newEmpPass" class="masked-secret-input" autocomplete="off" placeholder="******">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>الصلاحيات الممنوحة:</label>
-          <div class="perm-check-grid">
-            <label class="perm-check-label"><input type="checkbox" id="perm_receive" checked> استلام أجهزة</label>
-            <label class="perm-check-label"><input type="checkbox" id="perm_maintain" checked> صيانة وتعديل حالة</label>
-            <label class="perm-check-label"><input type="checkbox" id="perm_deliver" checked> تسليم أجهزة</label>
-            <label class="perm-check-label"><input type="checkbox" id="perm_edit"> تعديل الملفات</label>
-            <label class="perm-check-label"><input type="checkbox" id="perm_delete"> حذف الملفات</label>
-            <label class="perm-check-label"><input type="checkbox" id="perm_debt"> عرض ملفات الدين</label>
-            <label class="perm-check-label"><input type="checkbox" id="perm_share" checked> إرسال واتساب ومشاركة</label>
-            <label class="perm-check-label"><input type="checkbox" id="perm_showcase"> صفحة الورشة والمنتجات</label>
-          </div>
-        </div>
-
-        <button type="button" class="btn-primary" onclick="addNewEmployee()">➕ إضافة الموظف</button>
-
+        <button type="button" class="btn-primary" onclick="syncAuthUsersFromSupabase()">🔄 جلب الموظفين الجدد من Supabase</button>
         <hr class="settings-inner-divider">
         <div style="font-size:13px; font-weight:900; color:#0f172a;">قائمة الموظفين المسجلين:</div>
         <div id="staffListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -3071,16 +3039,8 @@
 </div>
 
 <script>
-  function _d(b) {
-    try {
-      const raw = atob(b);
-      let out = '';
-      for (let i = 0; i < raw.length; i++) out += String.fromCharCode(raw.charCodeAt(i) ^ 73);
-      return out;
-    } catch (e) { return ''; }
-  }
-  const SUPABASE_URL = _d('IT09OTpzZmY/KyAqISAoJzkxLCgwODs/LS08MWc6PDkoKyg6LGcqJg==');
-  const SUPABASE_ANON_KEY = _d('OisWOTwrJSA6ISgrJSwWZAITLB4gKA17GXkKfgsKcBg8Ai4LLhYDMB95PCh/ew==');
+  const SUPABASE_URL = 'https://vbichianpxeayqrvddux.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_-KZeWiaD2P0C7BC9QuKgBg_JyV0ua62';
   const SYNC_ROOM_ID = 'dimashqi_main';
 
   /* =========================================================
@@ -3176,43 +3136,17 @@
   /* =========================================================
      3. جلسة Supabase Auth والصلاحيات
      ========================================================= */
-  const PRIMARY_MANAGER_EMAIL = 'shashaabed0@gmail.com';
-
   function getCurrentUser() {
     const email = authSession && authSession.email ? authSession.email.toLowerCase().trim() : '';
-    let u = usersList.find(x => String(x.email || '').toLowerCase().trim() === email);
-    if (email === PRIMARY_MANAGER_EMAIL) {
-      if (!u) {
-        u = {
-          id: 'manager_1', name: 'المدير العام', email, title: 'المدير العام',
-          role: 'manager', active: true,
-          perms: { canReceive: true, canMaintain: true, canDeliver: true, canEdit: true, canDelete: true, canViewDebt: true, canShareReport: true, canManageShowcase: true }
-        };
-        usersList = [u, ...usersList.filter(x => x.id !== 'manager_1' && x.role !== 'manager')];
-        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
-      } else if (u.role !== 'manager') {
-        u.role = 'manager';
-        u.active = true;
-        u.perms = { canReceive: true, canMaintain: true, canDeliver: true, canEdit: true, canDelete: true, canViewDebt: true, canShareReport: true, canManageShowcase: true };
-        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
-      }
-      return u;
-    }
-    if (!u && email) {
-      const hasAnyManager = usersList.some(x => x.role === 'manager');
-      if (!hasAnyManager) {
-        u = {
-          id: 'manager_1', name: 'المدير', email, title: 'مدير المركز',
-          role: 'manager', active: true,
-          perms: { canReceive: true, canMaintain: true, canDeliver: true, canEdit: true, canDelete: true, canViewDebt: true, canShareReport: true, canManageShowcase: true }
-        };
-        usersList.unshift(u);
-        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
-      }
-    }
+    const u = usersList.find(x => String(x.email || '').toLowerCase().trim() === email);
     return u || {
-      id: 'guest', name: email || 'مستخدم', email, title: 'موظف', role: 'employee', active: true,
-      perms: { canReceive: true, canMaintain: true, canDeliver: true, canEdit: false, canDelete: false, canViewDebt: false, canShareReport: true, canManageShowcase: true }
+      id: authSession ? authSession.uid : 'guest',
+      name: email || 'مستخدم',
+      email,
+      title: 'موظف',
+      role: 'employee',
+      active: false,
+      perms: { canReceive: false, canMaintain: false, canDeliver: false, canEdit: false, canDelete: false, canViewDebt: false, canShareReport: false, canManageShowcase: false }
     };
   }
 
@@ -3313,7 +3247,7 @@
           access_token: data.access_token,
           refresh_token: data.refresh_token || authSession.refresh_token,
           expires_at: Date.now() + ((data.expires_in || 3600) * 1000),
-          email: (data.user && data.user.email) ? data.user.email : authSession.email
+          uid: authSession.uid || '', email: (data.user && data.user.email) ? data.user.email : authSession.email
         };
         safeSetStorage('dimashqi_auth_session', JSON.stringify(authSession));
         return true;
@@ -3353,7 +3287,7 @@
         access_token: data.access_token,
         refresh_token: data.refresh_token,
         expires_at: Date.now() + ((data.expires_in || 3600) * 1000),
-        email: (data.user && data.user.email) ? data.user.email.toLowerCase() : email
+        uid: (data.user && data.user.id) ? data.user.id : '', email: (data.user && data.user.email) ? data.user.email.toLowerCase() : email
       };
       safeSetStorage('dimashqi_auth_session', JSON.stringify(authSession));
 
@@ -3372,8 +3306,7 @@
       applyUserPermissionsUI();
       goHome();
       startCloudAutoSyncLoop();
-      recordAuditEvent('edit', 'تسجيل دخول', `دخول بحساب ${userObj.name} (${email})`);
-      markPendingAndPush();
+      recordAuditEvent('edit', 'تسجيل دخول', `دخول بحساب ${userObj.name}`);
       showToast(`مرحباً ${userObj.name}`);
     } catch (e) {
       errEl.innerText = 'تعذر الاتصال بالسحابة لتسجيل الدخول، تحقق من الإنترنت';
@@ -3420,8 +3353,22 @@
   }
 
   /* =========================================================
-     4. المزامنة السحابية + وضع عدم الاتصال (Offline Queue)
+     4. المزامنة السحابية عبر الجداول المنفصلة + RLS + طابور الأوفلاين
      ========================================================= */
+  let offlineQueue = [];
+  try { offlineQueue = JSON.parse(safeGetStorage('dimashqi_offline_queue', '[]') || '[]'); if (!Array.isArray(offlineQueue)) offlineQueue = []; } catch (e) { offlineQueue = []; }
+
+  function saveOfflineQueue() {
+    safeSetStorage('dimashqi_offline_queue', JSON.stringify(offlineQueue));
+    pendingSync = offlineQueue.length > 0;
+    safeSetStorage('dimashqi_pending_sync', pendingSync ? 'true' : 'false');
+  }
+
+  function queueOfflineOp(op) {
+    offlineQueue.push(op);
+    saveOfflineQueue();
+  }
+
   function getSupabaseHeaders(extra = {}) {
     const token = (authSession && authSession.access_token) ? authSession.access_token : SUPABASE_ANON_KEY;
     return Object.assign({
@@ -3435,74 +3382,130 @@
     const btn = document.getElementById('headerCloudBtn');
     const txt = document.getElementById('headerCloudText');
     if (!btn || !txt) return;
-
     if (!navigator.onLine) state = 'error';
-    if (state === 'syncing') {
-      btn.className = 'header-sync-plain syncing'; txt.innerText = 'جاري المزامنة'; return;
-    }
-    if (state === 'error') {
-      btn.className = 'header-sync-plain error'; txt.innerText = pendingSync ? 'محلي (بانتظار النت)' : 'غير متصل'; return;
-    }
+    if (state === 'syncing') { btn.className = 'header-sync-plain syncing'; txt.innerText = 'جاري المزامنة'; return; }
+    if (state === 'error') { btn.className = 'header-sync-plain error'; txt.innerText = offlineQueue.length > 0 ? 'محلي (بانتظار النت)' : 'غير متصل'; return; }
     btn.className = 'header-sync-plain'; txt.innerText = 'متزامن';
   }
 
-  function markPendingAndPush() {
-    pendingSync = true;
-    safeSetStorage('dimashqi_pending_sync', 'true');
+  function dbRowToDevice(r) {
+    return {
+      receiptId: Number(r.receipt_id),
+      trackCode: r.track_code || '',
+      barcode: r.barcode || '',
+      name: r.name || '',
+      phone: r.phone || '',
+      deviceType: r.device_type || '',
+      customerType: r.customer_type || 'زبون',
+      issue: r.issue || '',
+      workDone: r.work_done || '',
+      cost: r.cost || '',
+      isReturn: !!r.is_return,
+      returnCount: Number(r.return_count || 0),
+      historyLog: Array.isArray(r.history_log) ? r.history_log : [],
+      status: r.status || 'open',
+      subStage: r.sub_stage || '',
+      paymentStatus: r.payment_status || '',
+      dateIn: r.date_in || '',
+      dateReturned: r.date_returned || '',
+      dateClosed: r.date_closed || '',
+      dateDelivered: r.date_delivered || '',
+      receivedBy: r.received_by || '',
+      maintainedBy: r.maintained_by || '',
+      deliveredBy: r.delivered_by || '',
+      workLog: Array.isArray(r.work_log) ? r.work_log : [],
+      customerApproved: !!r.customer_approved,
+      customerApprovedAt: Number(r.customer_approved_at || 0),
+      customerNote: r.customer_note || '',
+      updatedAt: Number(r.updated_at || 0)
+    };
+  }
+
+  function deviceToDbRow(d) {
+    return {
+      receipt_id: Number(d.receiptId),
+      track_code: d.trackCode || generateTrackCode(),
+      barcode: d.barcode || '',
+      name: d.name || '',
+      phone: d.phone || '',
+      device_type: d.deviceType || '',
+      customer_type: normalizeCustomerType(d.customerType),
+      issue: d.issue || '-',
+      work_done: d.workDone || '',
+      cost: d.cost || '',
+      is_return: !!d.isReturn,
+      return_count: Number(d.returnCount || 0),
+      history_log: Array.isArray(d.historyLog) ? d.historyLog : [],
+      status: d.status || 'open',
+      sub_stage: d.subStage || '',
+      payment_status: d.paymentStatus || '',
+      date_in: d.dateIn || '',
+      date_returned: d.dateReturned || '',
+      date_closed: d.dateClosed || '',
+      date_delivered: d.dateDelivered || '',
+      received_by: d.receivedBy || '',
+      maintained_by: d.maintainedBy || '',
+      delivered_by: d.deliveredBy || '',
+      work_log: Array.isArray(d.workLog) ? d.workLog : [],
+      customer_approved: !!d.customerApproved,
+      customer_approved_at: Number(d.customerApprovedAt || 0),
+      customer_note: d.customerNote || '',
+      updated_at: Number(d.updatedAt || Date.now())
+    };
+  }
+
+  function markPendingAndPush(op = null) {
+    if (op) queueOfflineOp(op);
     if (navigator.onLine && authSession && authSession.access_token) {
-      pushToCloud();
+      flushOfflineQueueAndSync();
     } else {
       updateCloudStatusUI('error');
     }
   }
 
-  function mergeDeviceArrays(localArr, remoteArr, deletedSet) {
-    const map = new Map();
-    const put = (d) => {
-      if (!d || typeof d.receiptId === 'undefined') return;
-      const key = String(d.receiptId);
-      if (deletedSet.has(key)) return;
-      const prev = map.get(key);
-      if (!prev || Number(d.updatedAt || 0) >= Number(prev.updatedAt || 0)) map.set(key, d);
-    };
-    localArr.forEach(put);
-    remoteArr.forEach(put);
-    return Array.from(map.values()).sort((a, b) => Number(b.receiptId) - Number(a.receiptId));
-  }
-
-  async function pushToCloud() {
-    if (!authSession || !authSession.access_token) return;
-    if (!navigator.onLine) { updateCloudStatusUI('error'); return; }
-    updateCloudStatusUI('syncing');
-    await refreshAuthTokenIfNeeded();
-    try {
-      const cleanUsers = usersList.map(u => { const c = Object.assign({}, u); delete c.pin; return c; });
-      updateMyPresenceInMap();
-      const payload = {
-        devices,
-        presenceMap,
-        lastAutoBackupDate: safeGetStorage('dimashqi_last_auto_backup_date', ''),
-        users: cleanUsers,
-        auditLogs,
-        deletedDeviceKeys,
-        lastReceiptNum: parseInt(safeGetStorage('dimashqi_last_receipt_num', '999'), 10),
-        appTitle: safeGetStorage('dimashqi_app_title', 'مركز الدمشقي للصيانة'),
-        deviceTypes: getLearnedDeviceKeywords(),
-        updatedAt: Date.now()
-      };
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
-        method: 'POST',
-        headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
-        body: JSON.stringify({ room_id: SYNC_ROOM_ID, data: payload, updated_at: payload.updatedAt })
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      lastSyncedRemoteUpdatedAt = payload.updatedAt;
-      pendingSync = false;
-      safeSetStorage('dimashqi_pending_sync', 'false');
-      updateCloudStatusUI('online');
-    } catch (e) {
+  async function flushOfflineQueueAndSync() {
+    if (!authSession || !authSession.access_token || !navigator.onLine) {
       updateCloudStatusUI('error');
+      return;
     }
+    await refreshAuthTokenIfNeeded();
+    if (offlineQueue.length > 0) {
+      updateCloudStatusUI('syncing');
+      const remaining = [];
+      for (const op of offlineQueue) {
+        try {
+          if (op.type === 'upsert_device') {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/devices?on_conflict=receipt_id`, {
+              method: 'POST', headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+              body: JSON.stringify(op.row)
+            });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+          } else if (op.type === 'delete_device') {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/devices?receipt_id=eq.${encodeURIComponent(op.receiptId)}`, {
+              method: 'DELETE', headers: getSupabaseHeaders()
+            });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+          } else if (op.type === 'insert_audit') {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/audit_logs`, {
+              method: 'POST', headers: getSupabaseHeaders(),
+              body: JSON.stringify(op.row)
+            });
+            if (!r.ok && r.status !== 409) throw new Error('HTTP ' + r.status);
+          } else if (op.type === 'upsert_setting') {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/app_settings?on_conflict=key`, {
+              method: 'POST', headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
+              body: JSON.stringify({ key: op.key, value: op.value, updated_at: Date.now() })
+            });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+          }
+        } catch (e) {
+          remaining.push(op);
+        }
+      }
+      offlineQueue = remaining;
+      saveOfflineQueue();
+    }
+    await syncWithCloudNow(false);
   }
 
   async function syncWithCloudNow(manual = false) {
@@ -3511,81 +3514,87 @@
     isSyncingNow = true;
     if (manual) updateCloudStatusUI('syncing');
     await refreshAuthTokenIfNeeded();
+
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/dimashqi_sync?room_id=eq.${encodeURIComponent(SYNC_ROOM_ID)}&select=data,updated_at`, {
+      // 1) تحديث حضور المستخدم الحالي بأمان عبر RPC
+      fetch(`${SUPABASE_URL}/rest/v1/rpc/update_my_presence`, {
+        method: 'POST', headers: getSupabaseHeaders(), body: '{}'
+      }).catch(() => {});
+
+      // 2) جلب الحسابات والصلاحيات من profiles
+      const pRes = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=id,email,name,title,role,active,perms,last_seen&order=created_at.asc`, {
         headers: getSupabaseHeaders()
       });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const rows = await res.json();
-      const remote = (Array.isArray(rows) && rows.length > 0 && rows[0].data) ? rows[0].data : null;
-
-      if (!remote) {
-        await pushToCloud();
-        isSyncingNow = false;
-        return;
+      if (pRes.ok) {
+        const pRows = await pRes.json();
+        if (Array.isArray(pRows)) {
+          usersList = pRows.map(p => ({
+            id: p.id, email: p.email, name: p.name, title: p.title,
+            role: p.role, active: p.active, perms: p.perms || {}, last_seen: Number(p.last_seen || 0)
+          }));
+          safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+          usersList.forEach(u => {
+            presenceMap[String(u.email || '').toLowerCase()] = { name: u.name, role: u.role === 'manager' ? 'المدير' : u.title, lastSeen: u.last_seen };
+          });
+        }
       }
 
-      const remoteUpdatedAt = Number(remote.updatedAt || 0);
-      if (!manual && !pendingSync && remoteUpdatedAt > 0 && remoteUpdatedAt === lastSyncedRemoteUpdatedAt) {
-        updateCloudStatusUI('online');
-        isSyncingNow = false;
-        return;
+      // 3) جلب الأجهزة من جدول devices
+      const dRes = await fetch(`${SUPABASE_URL}/rest/v1/devices?select=*&order=receipt_id.desc`, {
+        headers: getSupabaseHeaders()
+      });
+      if (!dRes.ok) throw new Error('HTTP ' + dRes.status);
+      const dRows = await dRes.json();
+      const remoteDevices = Array.isArray(dRows) ? dRows.map(dbRowToDevice) : [];
+      const remoteMaxUpdated = remoteDevices.reduce((mx, d) => Math.max(mx, Number(d.updatedAt || 0)), 0);
+
+      // 4) جلب الإعدادات
+      const sRes = await fetch(`${SUPABASE_URL}/rest/v1/app_settings?select=*`, { headers: getSupabaseHeaders() });
+      if (sRes.ok) {
+        const sRows = await sRes.json();
+        if (Array.isArray(sRows)) {
+          sRows.forEach(sr => {
+            if (sr.key === 'appTitle' && sr.value) safeSetStorage('dimashqi_app_title', String(sr.value));
+            if (sr.key === 'learnedKeywords' && Array.isArray(sr.value)) safeSetStorage('dimashqi_learned_keywords', JSON.stringify(sr.value));
+            if (sr.key === 'learnedWorkKeywords' && Array.isArray(sr.value)) safeSetStorage('dimashqi_learned_work_keywords', JSON.stringify(sr.value));
+            if (sr.key === 'lastAutoBackupDate' && sr.value) safeSetStorage('dimashqi_last_auto_backup_date', String(sr.value));
+          });
+        }
       }
-      lastSyncedRemoteUpdatedAt = remoteUpdatedAt;
 
-      const remoteDeleted = Array.isArray(remote.deletedDeviceKeys) ? remote.deletedDeviceKeys : [];
-      const mergedDeletedSet = new Set([...deletedDeviceKeys.map(String), ...remoteDeleted.map(String)]);
-      deletedDeviceKeys = Array.from(mergedDeletedSet);
-      safeSetStorage('dimashqi_deleted_keys', JSON.stringify(deletedDeviceKeys));
+      // 5) جلب سجل التدقيق للمدير فقط (آخر 10 أيام)
+      if (isManager()) {
+        const cutoff = Date.now() - AUDIT_RETENTION_MS;
+        const aRes = await fetch(`${SUPABASE_URL}/rest/v1/audit_logs?ts=gte.${cutoff}&order=ts.desc&limit=350`, { headers: getSupabaseHeaders() });
+        if (aRes.ok) {
+          const aRows = await aRes.json();
+          if (Array.isArray(aRows)) {
+            auditLogs = aRows.map(a => ({
+              id: a.id, ts: Number(a.ts), date: a.date_str, time: a.time_str,
+              user: a.user_name, role: a.role_label, category: a.category,
+              action: a.action, details: a.details, receiptId: a.receipt_id
+            }));
+            safeSetStorage('dimashqi_audit_logs', JSON.stringify(auditLogs));
+          }
+        }
+      }
 
-      const remoteDevices = Array.isArray(remote.devices) ? remote.devices : [];
-      const hadPending = pendingSync;
-      devices = mergeDeviceArrays(devices, remoteDevices, mergedDeletedSet);
+      const changed = manual || remoteMaxUpdated !== lastSyncedRemoteUpdatedAt || devices.length !== remoteDevices.length;
+      lastSyncedRemoteUpdatedAt = remoteMaxUpdated;
+      devices = remoteDevices;
       sanitizeReceiptIds();
       checkCustomerApprovalsAndNotify();
 
-      if (Array.isArray(remote.auditLogs)) {
-        const aMap = new Map();
-        [...auditLogs, ...remote.auditLogs].forEach(it => { if (it && it.id) aMap.set(it.id, it); });
-        auditLogs = Array.from(aMap.values()).sort((a, b) => Number(b.ts || 0) - Number(a.ts || 0));
-        pruneOldAuditLogs();
-        safeSetStorage('dimashqi_audit_logs', JSON.stringify(auditLogs));
-        updateAuditBadge();
-      }
-
-      if (remote.presenceMap && typeof remote.presenceMap === 'object') {
-        presenceMap = Object.assign({}, remote.presenceMap, presenceMap);
-        updateMyPresenceInMap();
-        if (document.getElementById('adminSection').classList.contains('active')) renderPresenceListUI();
-      }
-      if (remote.lastAutoBackupDate) {
-        const localBk = safeGetStorage('dimashqi_last_auto_backup_date', '');
-        if (!localBk || remote.lastAutoBackupDate > localBk) safeSetStorage('dimashqi_last_auto_backup_date', remote.lastAutoBackupDate);
-      }
-      if (Array.isArray(remote.users) && remote.users.length > 0) {
-        usersList = remote.users.map(u => { const c = Object.assign({}, u); delete c.pin; return c; });
-        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
-      }
-      if (remote.appTitle) safeSetStorage('dimashqi_app_title', remote.appTitle);
-      if (Array.isArray(remote.deviceTypes) && remote.deviceTypes.length > 0) {
-        safeSetStorage('dimashqi_learned_keywords', JSON.stringify(remote.deviceTypes));
-      }
-
-      const remoteMax = parseInt(remote.lastReceiptNum || '999', 10);
-      const localMax = parseInt(safeGetStorage('dimashqi_last_receipt_num', '999'), 10);
-      if (remoteMax > localMax) safeSetStorage('dimashqi_last_receipt_num', String(remoteMax));
-
-      updateCounter();
       applyUserPermissionsUI();
-      loadAppSettings();
-      if (isManager() && document.getElementById('settingsSection').classList.contains('active')) renderStaffListUI();
-      refreshActiveViews();
-
-      if (hadPending || manual) {
-        await pushToCloud();
-      } else {
-        updateCloudStatusUI('online');
+      if (changed) {
+        updateCounter();
+        loadAppSettings();
+        if (isManager() && document.getElementById('adminSection').classList.contains('active')) {
+          renderPresenceListUI(); renderStaffListUI(); renderAuditLogs(); renderStorageStatsUI();
+        }
+        refreshActiveViews();
       }
+      updateCloudStatusUI('online');
       if (manual) showToast('✅ تمت المزامنة بنجاح');
     } catch (e) {
       updateCloudStatusUI('error');
@@ -3598,24 +3607,42 @@
   function startCloudAutoSyncLoop() {
     if (cloudSyncTimer) clearInterval(cloudSyncTimer);
     if (!authSession || !authSession.access_token) return;
-    cloudSyncTimer = setInterval(() => {
-      syncWithCloudNow(false);
-    }, 6000);
+    cloudSyncTimer = setInterval(() => { flushOfflineQueueAndSync(); }, 6000);
   }
 
-  window.addEventListener('online', () => {
-    updateCloudStatusUI('syncing');
-    syncWithCloudNow(false);
-  });
+  window.addEventListener('online', () => { updateCloudStatusUI('syncing'); flushOfflineQueueAndSync(); });
   window.addEventListener('offline', () => { updateCloudStatusUI('error'); });
 
+  function renderPresenceListUI() {
+    const container = document.getElementById('onlineStaffPresenceList');
+    if (!container) return;
+    const now = Date.now();
+    const allStaff = usersList.filter(u => u.active !== false);
+    if (allStaff.length === 0) {
+      container.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;">لا يوجد حسابات مسجلة.</div>';
+      return;
+    }
+    container.innerHTML = '';
+    allStaff.forEach(u => {
+      const lastSeen = Number(u.last_seen || 0);
+      const isOnline = lastSeen > 0 && (now - lastSeen) < 35000;
+      const timeTxt = lastSeen ? new Date(lastSeen).toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }) : 'لم يتصل بعد';
+      const row = document.createElement('div');
+      row.className = 'presence-row';
+      row.innerHTML = `
+        <span>${u.role === 'manager' ? '👑' : '🔧'} ${escHtml(u.name)}</span>
+        <span style="font-size:11.5px; color:${isOnline ? '#16a34a' : '#64748b'};">${isOnline ? '🟢 متصل الآن' : '⚪ آخر نشاط: ' + escHtml(timeTxt)}</span>
+      `;
+      container.appendChild(row);
+    });
+  }
+
   /* =========================================================
-     5. إدارة المدير والموظفين (إنشاء عبر Supabase Auth)
+     5. إدارة المدير والموظفين (محمية عبر RLS في جدول profiles)
      ========================================================= */
   async function updateManagerAccount() {
     if (!isManager()) return;
     const nameEl = document.getElementById('managerNameInput');
-    const emailEl = document.getElementById('managerEmailInput');
     const passEl = document.getElementById('managerNewPassInput');
     const newName = (nameEl.value || '').trim();
     const newPass = (passEl.value || '').trim();
@@ -3625,18 +3652,23 @@
 
     const mgr = usersList.find(u => u.role === 'manager');
     if (mgr) {
-      mgr.name = newName;
-      if (emailEl && emailEl.value.trim()) mgr.email = emailEl.value.trim().toLowerCase();
+      try {
+        await refreshAuthTokenIfNeeded();
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(mgr.id)}`, {
+          method: 'PATCH', headers: getSupabaseHeaders(),
+          body: JSON.stringify({ name: newName })
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        mgr.name = newName;
+      } catch (e) { showToast('⚠️ تعذر تحديث الاسم سحابياً'); return; }
     }
 
     if (newPass) {
       if (newPass.length < 6) { showFieldError(passEl, '⚠️ كلمة المرور 6 أحرف/أرقام على الأقل'); return; }
       clearFieldError(passEl);
       try {
-        await refreshAuthTokenIfNeeded();
         const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-          method: 'PUT',
-          headers: getSupabaseHeaders(),
+          method: 'PUT', headers: getSupabaseHeaders(),
           body: JSON.stringify({ password: newPass })
         });
         if (!res.ok) { showToast('⚠️ تعذر تغيير كلمة المرور سحابياً'); return; }
@@ -3647,72 +3679,22 @@
     safeSetStorage('dimashqi_users', JSON.stringify(usersList));
     applyUserPermissionsUI();
     recordAuditEvent('edit', 'تحديث حساب المدير', `تم تحديث اسم/كلمة مرور المدير (${newName})`);
-    markPendingAndPush();
     showToast('✅ تم تحديث حساب المدير');
   }
 
-  async function addNewEmployee() {
+  async function syncAuthUsersFromSupabase() {
     if (!isManager()) return;
-    const nameEl = document.getElementById('newEmpName');
-    const emailEl = document.getElementById('newEmpEmail');
-    const titleEl = document.getElementById('newEmpTitle');
-    const passEl = document.getElementById('newEmpPass');
-
-    const name = nameEl.value.trim();
-    const email = emailEl.value.trim().toLowerCase();
-    const title = titleEl.value.trim() || 'فني صيانة';
-    const password = passEl.value.trim();
-
-    if (!name) { showFieldError(nameEl, '⚠️ اكتب اسم الموظف'); return; }
-    clearFieldError(nameEl);
-    if (!email || !email.includes('@')) { showFieldError(emailEl, '⚠️ اكتب إيميل صحيح'); return; }
-    clearFieldError(emailEl);
-    if (!password || password.length < 6) { showFieldError(passEl, '⚠️ كلمة المرور 6 أحرف/أرقام على الأقل'); return; }
-    clearFieldError(passEl);
-
     try {
-      const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
-        method: 'POST',
-        headers: { 'apikey': SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+      await refreshAuthTokenIfNeeded();
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/sync_auth_users_to_profiles`, {
+        method: 'POST', headers: getSupabaseHeaders(), body: '{}'
       });
-      const data = await res.json();
-      if (!res.ok && !(data && String(data.msg || data.message || '').toLowerCase().includes('already'))) {
-        showToast('❌ تعذر تسجيل الموظف في Supabase Auth');
-        return;
-      }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      await syncWithCloudNow(true);
+      showToast('✅ تم جلب الموظفين الجدد');
     } catch (e) {
-      showToast('❌ يتطلب إضافة موظف اتصالاً بالإنترنت');
-      return;
+      showToast('❌ تعذر الجلب من Supabase');
     }
-
-    const newEmp = {
-      id: 'emp_' + Date.now(),
-      name,
-      email,
-      title,
-      role: 'employee',
-      active: true,
-      perms: {
-        canReceive: document.getElementById('perm_receive').checked,
-        canMaintain: document.getElementById('perm_maintain').checked,
-        canDeliver: document.getElementById('perm_deliver').checked,
-        canEdit: document.getElementById('perm_edit').checked,
-        canDelete: document.getElementById('perm_delete').checked,
-        canViewDebt: document.getElementById('perm_debt').checked,
-        canShareReport: document.getElementById('perm_share').checked,
-        canManageShowcase: document.getElementById('perm_showcase').checked
-      }
-    };
-
-    usersList.push(newEmp);
-    safeSetStorage('dimashqi_users', JSON.stringify(usersList));
-    recordAuditEvent('edit', 'إضافة موظف', `تمت إضافة الموظف (${name} - ${email})`);
-    markPendingAndPush();
-
-    nameEl.value = ''; emailEl.value = ''; passEl.value = '';
-    renderStaffListUI();
-    showToast(`✅ تمت إضافة الموظف (${name})`);
   }
 
   function openEditEmployeeModal(empId) {
@@ -3739,7 +3721,7 @@
 
   function closeEditEmployeeModal() { document.getElementById('editEmployeeModal').classList.remove('open'); }
 
-  function saveEditedEmployee() {
+  async function saveEditedEmployee() {
     if (!isManager()) return;
     const empId = document.getElementById('editEmpId').value;
     const emp = usersList.find(u => u.id === empId && u.role !== 'manager');
@@ -3750,10 +3732,9 @@
     if (!name) { showFieldError(nameEl, '⚠️ اكتب اسم الموظف'); return; }
     clearFieldError(nameEl);
 
-    emp.name = name;
-    emp.title = document.getElementById('editEmpTitle').value.trim() || 'فني صيانة';
-    emp.active = document.getElementById('editEmpActive').value !== 'false';
-    emp.perms = {
+    const newTitle = document.getElementById('editEmpTitle').value.trim() || 'فني صيانة';
+    const newActive = document.getElementById('editEmpActive').value !== 'false';
+    const newPerms = {
       canReceive: document.getElementById('editPerm_receive').checked,
       canMaintain: document.getElementById('editPerm_maintain').checked,
       canDeliver: document.getElementById('editPerm_deliver').checked,
@@ -3764,12 +3745,22 @@
       canManageShowcase: document.getElementById('editPerm_showcase').checked
     };
 
-    safeSetStorage('dimashqi_users', JSON.stringify(usersList));
-    recordAuditEvent('edit', 'تعديل صلاحيات موظف', `تم تعديل بيانات/صلاحيات (${emp.name})`);
-    markPendingAndPush();
-    closeEditEmployeeModal();
-    renderStaffListUI();
-    showToast(`✅ تم تحديث (${emp.name})`);
+    try {
+      await refreshAuthTokenIfNeeded();
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(emp.id)}`, {
+        method: 'PATCH', headers: getSupabaseHeaders(),
+        body: JSON.stringify({ name, title: newTitle, active: newActive, perms: newPerms })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      emp.name = name; emp.title = newTitle; emp.active = newActive; emp.perms = newPerms;
+      safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+      recordAuditEvent('edit', 'تعديل صلاحيات موظف', `تم تعديل بيانات/صلاحيات (${emp.name})`);
+      closeEditEmployeeModal();
+      renderStaffListUI();
+      showToast(`✅ تم تحديث (${emp.name})`);
+    } catch (e) {
+      showToast('⚠️ تعذر حفظ التعديلات سحابياً');
+    }
   }
 
   function renderStaffListUI() {
@@ -3798,13 +3789,11 @@
 
       const card = document.createElement('div');
       card.className = 'staff-card-item';
-
       const infoDiv = document.createElement('div');
       infoDiv.innerHTML = `
         <div style="font-size:13.5px; font-weight:900; color:var(--text);">🔧 ${escHtml(emp.name)} ${emp.active === false ? '<span style="color:#dc2626;">(معطّل)</span>' : ''}</div>
         <div style="font-size:11.5px; font-weight:700; color:#475569; word-break:break-word;">${escHtml(emp.email)} • ${escHtml(emp.title || 'فني')}</div>
       `;
-
       const chipsDiv = document.createElement('div');
       chipsDiv.className = 'perm-chips-row';
       chipsDiv.innerHTML = permLabels.length
@@ -3822,24 +3811,37 @@
       const btnToggle = document.createElement('button');
       btnToggle.type = 'button'; btnToggle.className = 'btn-edit'; btnToggle.style.cssText = 'padding:7px 8px; font-size:12px;';
       btnToggle.innerText = emp.active === false ? '✅ تفعيل' : '⏸️ تعطيل';
-      btnToggle.addEventListener('click', () => {
-        emp.active = emp.active === false;
-        safeSetStorage('dimashqi_users', JSON.stringify(usersList));
-        recordAuditEvent('edit', 'حالة موظف', `${emp.active ? 'تفعيل' : 'تعطيل'} حساب (${emp.name})`);
-        markPendingAndPush();
-        renderStaffListUI();
+      btnToggle.addEventListener('click', async () => {
+        const nextAct = emp.active === false;
+        try {
+          await refreshAuthTokenIfNeeded();
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(emp.id)}`, {
+            method: 'PATCH', headers: getSupabaseHeaders(), body: JSON.stringify({ active: nextAct })
+          });
+          if (!r.ok) throw new Error();
+          emp.active = nextAct;
+          safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+          recordAuditEvent('edit', 'حالة موظف', `${nextAct ? 'تفعيل' : 'تعطيل'} حساب (${emp.name})`);
+          renderStaffListUI();
+        } catch (e) { showToast('⚠️ تعذر التحديث سحابياً'); }
       });
 
       const btnDel = document.createElement('button');
       btnDel.type = 'button'; btnDel.className = 'btn-mini-del'; btnDel.style.cssText = 'padding:7px 10px; font-size:12px;';
       btnDel.innerText = '🗑️';
       btnDel.addEventListener('click', () => {
-        showConfirm(`هل تريد حذف حساب الموظف (${emp.name})؟`, '🗑️', () => {
-          usersList = usersList.filter(u => u.id !== emp.id);
-          safeSetStorage('dimashqi_users', JSON.stringify(usersList));
-          recordAuditEvent('delete', 'حذف موظف', `تم حذف الموظف (${emp.name})`);
-          markPendingAndPush();
-          renderStaffListUI();
+        showConfirm(`هل تريد حذف ملف الموظف (${emp.name})؟`, '🗑️', async () => {
+          try {
+            await refreshAuthTokenIfNeeded();
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(emp.id)}`, {
+              method: 'DELETE', headers: getSupabaseHeaders()
+            });
+            if (!r.ok) throw new Error();
+            usersList = usersList.filter(u => u.id !== emp.id);
+            safeSetStorage('dimashqi_users', JSON.stringify(usersList));
+            recordAuditEvent('delete', 'حذف موظف', `تم حذف الموظف (${emp.name})`);
+            renderStaffListUI();
+          } catch (e) { showToast('⚠️ تعذر الحذف سحابياً'); }
         });
       });
 
@@ -3862,8 +3864,8 @@
     pruneOldAuditLogs();
     const now = new Date();
     const actor = getCurrentUser();
-    auditLogs.unshift({
-      id: 'a' + Date.now().toString(36) + Math.floor(Math.random() * 99),
+    const entry = {
+      id: 'a' + Date.now().toString(36) + Math.floor(Math.random() * 999),
       ts: Date.now(),
       date: getCleanDate(),
       time: now.toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }),
@@ -3873,6 +3875,15 @@
       action: actionTitle,
       details: String(detailsText || '').slice(0, 140),
       receiptId: receiptId ? String(receiptId) : ''
+    };
+    auditLogs.unshift(entry);
+    markPendingAndPush({
+      type: 'insert_audit',
+      row: {
+        id: entry.id, ts: entry.ts, date_str: entry.date, time_str: entry.time,
+        user_name: entry.user, role_label: entry.role, category: entry.category,
+        action: entry.action, details: entry.details, receipt_id: entry.receiptId
+      }
     });
     if (auditLogs.length > 350) auditLogs = auditLogs.slice(0, 350);
     safeSetStorage('dimashqi_audit_logs', JSON.stringify(auditLogs));
@@ -4151,7 +4162,7 @@
     clearFieldError(inp);
     safeSetStorage('dimashqi_app_title', val);
     loadAppSettings();
-    markPendingAndPush();
+    markPendingAndPush({ type: 'upsert_setting', key: 'appTitle', value: val });
     showToast('✅ تم حفظ اسم المركز');
   }
   function handleLogoUpload(event) {
@@ -4232,10 +4243,16 @@
   }
 
   function generateTrackCode() {
-    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-    const ch = letters.charAt(Math.floor(Math.random() * letters.length));
-    const nums = String(Math.floor(100000 + Math.random() * 900000));
-    return ch + nums;
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const arr = new Uint8Array(10);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(arr);
+    } else {
+      for (let i = 0; i < 10; i++) arr[i] = Math.floor(Math.random() * 256);
+    }
+    let code = '';
+    for (let i = 0; i < 10; i++) code += chars[arr[i] % chars.length];
+    return code;
   }
 
   function getNextReceiptNumber() {
@@ -4715,6 +4732,7 @@
         dateReturned: getCleanDate(), receivedBy: actor, updatedAt: Date.now()
       });
       appendDeviceWorkLog(matchedDuplicateDevice, 'استلم الجهاز (مرتجع)');
+      markPendingAndPush({ type: 'upsert_device', row: deviceToDbRow(matchedDuplicateDevice) });
       recordAuditEvent('edit', 'استلام مرتجع', `وصل ${receiptId} • ${name} • ${deviceType}`, receiptId);
     } else {
       safeSetStorage('dimashqi_last_receipt_num', String(receiptId));
@@ -4725,10 +4743,10 @@
         workLog: [{ user: actor, action: 'استلم الجهاز', date: getCleanDate(), time: new Date().toLocaleTimeString('ar-SY', { hour: '2-digit', minute: '2-digit' }) }],
         updatedAt: Date.now()
       });
+      markPendingAndPush({ type: 'upsert_device', row: deviceToDbRow(devices[0]) });
       recordAuditEvent('edit', 'استلام جهاز جديد', `وصل ${receiptId} • ${name} • ${deviceType}`, receiptId);
     }
     updateCounter();
-    markPendingAndPush();
     resetReceiveForm();
     goHome();
   }
@@ -4982,7 +5000,7 @@
     const d = devices[idx]; if (!d) return;
     d.subStage = 'cost_check'; d.maintainedBy = getCurrentUser().name; d.updatedAt = Date.now();
     appendDeviceWorkLog(d, 'فحص التكلفة');
-    updateCounter(); markPendingAndPush(); applyStageVisual(idx);
+    updateCounter(); markPendingAndPush({ type: 'upsert_device', row: deviceToDbRow(d) }); applyStageVisual(idx);
     const box = document.getElementById('costBox_' + idx); if (box) box.classList.add('open');
   }
   function saveQuickCostInline(idx) {
@@ -4994,7 +5012,7 @@
     const oldC = d.cost || 'غير محددة';
     d.cost = val; d.subStage = 'cost_check'; d.maintainedBy = getCurrentUser().name; d.updatedAt = Date.now();
     recordAuditEvent('cost', 'تعديل / فحص التكلفة', `وصل ${d.receiptId} (${d.name}): من (${oldC}) إلى (${val})`, d.receiptId);
-    updateCounter(); markPendingAndPush();
+    updateCounter(); markPendingAndPush({ type: 'upsert_device', row: deviceToDbRow(d) });
     const ct = document.getElementById('costValueText_' + idx); if (ct) ct.innerText = val;
     const box = document.getElementById('costBox_' + idx); if (box) box.classList.remove('open');
     applyStageVisual(idx);
@@ -5003,13 +5021,13 @@
     const d = devices[idx]; if (!d) return;
     d.subStage = 'in_maintenance'; d.maintainedBy = getCurrentUser().name; d.updatedAt = Date.now();
     appendDeviceWorkLog(d, 'قيد الصيانة');
-    updateCounter(); markPendingAndPush(); applyStageVisual(idx);
+    updateCounter(); markPendingAndPush({ type: 'upsert_device', row: deviceToDbRow(d) }); applyStageVisual(idx);
     const box = document.getElementById('costBox_' + idx); if (box) box.classList.remove('open');
   }
   function saveOpenCardNotes(idx) {
     autoSyncOpenFields(idx);
     if (devices[idx]) { learnWorkKeywordsFromInput(devices[idx].workDone); devices[idx].maintainedBy = getCurrentUser().name; devices[idx].updatedAt = Date.now(); }
-    updateCounter(); markPendingAndPush();
+    updateCounter(); if (devices[idx]) markPendingAndPush({ type: 'upsert_device', row: deviceToDbRow(devices[idx]) });
     showToast('✅ تم الحفظ');
   }
   function openCloseFileModal(idx) {
@@ -5034,7 +5052,7 @@
     learnWorkKeywordsFromInput(d.workDone);
     d.cost = newC; d.status = 'closed'; d.subStage = 'closed'; d.dateClosed = getCleanDate(); d.maintainedBy = getCurrentUser().name; d.updatedAt = Date.now();
     appendDeviceWorkLog(d, 'انتهت الصيانة');
-    hideCloseFileModal(); updateCounter(); markPendingAndPush(); refreshActiveViews();
+    hideCloseFileModal(); updateCounter(); markPendingAndPush({ type: 'upsert_device', row: deviceToDbRow(d) }); refreshActiveViews();
   }
 
   function askConfirmDelivery(idx) {
@@ -5058,7 +5076,7 @@
     d.status = 'delivered'; d.paymentStatus = type === 'debt' ? 'debt' : 'cash'; d.dateDelivered = getCleanDate(); d.deliveredBy = getCurrentUser().name; d.updatedAt = Date.now();
     appendDeviceWorkLog(d, type === 'debt' ? 'سلّم الجهاز للزبون (دين)' : 'سلّم الجهاز للزبون (كاش)');
     recordAuditEvent('deliver', type === 'debt' ? 'تسليم بالدين' : 'تسليم كاش', `وصل ${d.receiptId} (${d.name}) • ${d.cost || '-'}`, d.receiptId);
-    updateCounter(); markPendingAndPush(); refreshActiveViews();
+    updateCounter(); markPendingAndPush({ type: 'upsert_device', row: deviceToDbRow(d) }); refreshActiveViews();
   }
   function askSettleDebt(idx) {
     if (!hasPermission('canViewDebt')) { showConfirm('عذراً، لا تملك صلاحية تسديد الديون.', '🔒'); return; }
@@ -5066,7 +5084,7 @@
     showConfirm(`هل تم تسديد دين الوصل ${d.receiptId} (${d.name})؟`, '💵', () => {
       d.paymentStatus = 'cash'; d.updatedAt = Date.now();
       recordAuditEvent('deliver', 'تسديد دين', `وصل ${d.receiptId} (${d.name}) • ${d.cost || '-'}`, d.receiptId);
-      updateCounter(); markPendingAndPush(); refreshActiveViews();
+      updateCounter(); markPendingAndPush({ type: 'upsert_device', row: deviceToDbRow(d) }); refreshActiveViews();
     });
   }
 
@@ -5115,7 +5133,7 @@
     });
     if (d.status === 'closed' && !d.dateClosed) d.dateClosed = getCleanDate();
     if (d.status === 'delivered' && !d.dateDelivered) d.dateDelivered = getCleanDate();
-    updateCounter(); markPendingAndPush(); closeEditModal(); refreshActiveViews(idx);
+    updateCounter(); markPendingAndPush({ type: 'upsert_device', row: deviceToDbRow(d) }); closeEditModal(); refreshActiveViews(idx);
   }
   function askDeleteDeviceFile(idx) {
     if (!hasPermission('canDelete')) { showConfirm('عذراً، لا تملك صلاحية الحذف.', '🔒'); return; }
@@ -5127,7 +5145,7 @@
       }
       recordAuditEvent('delete', 'حذف ملف جهاز', `تم حذف الوصل ${d.receiptId} • ${d.name} • ${d.deviceType} • ${d.cost || '-'}`, d.receiptId);
       devices.splice(idx, 1);
-      updateCounter(); markPendingAndPush(); refreshActiveViews();
+      updateCounter(); markPendingAndPush({ type: 'upsert_device', row: deviceToDbRow(d) }); refreshActiveViews();
     });
   }
 
@@ -5340,13 +5358,14 @@
     if (!hasPermission('canManageShowcase')) return;
     try {
       await refreshAuthTokenIfNeeded();
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/dimashqi_sync?room_id=eq.dimashqi_public_showcase&select=data`, {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/workshop_showcase?id=eq.main&select=*`, {
         headers: getSupabaseHeaders()
       });
       if (res.ok) {
         const rows = await res.json();
-        if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
-          publicShowcaseData = Object.assign({ bio: '', phone1: '', phone2: '', facebook: '', instagram: '', waGroup: '', gallery: [] }, rows[0].data);
+        if (Array.isArray(rows) && rows.length > 0) {
+          const r = rows[0];
+          publicShowcaseData = { bio: r.bio || '', phone1: r.phone1 || '', phone2: r.phone2 || '', facebook: r.facebook || '', instagram: r.instagram || '', waGroup: r.wa_group || '', gallery: Array.isArray(r.gallery) ? r.gallery : [] };
         }
       }
     } catch (e) {}
@@ -5362,10 +5381,20 @@
 
   async function persistPublicShowcaseToCloud() {
     await refreshAuthTokenIfNeeded();
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/dimashqi_sync?on_conflict=room_id`, {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/workshop_showcase?on_conflict=id`, {
       method: 'POST',
       headers: getSupabaseHeaders({ 'Prefer': 'resolution=merge-duplicates' }),
-      body: JSON.stringify({ room_id: 'dimashqi_public_showcase', data: publicShowcaseData, updated_at: Date.now() })
+      body: JSON.stringify({
+        id: 'main',
+        bio: publicShowcaseData.bio || '',
+        phone1: publicShowcaseData.phone1 || '',
+        phone2: publicShowcaseData.phone2 || '',
+        facebook: publicShowcaseData.facebook || '',
+        instagram: publicShowcaseData.instagram || '',
+        wa_group: publicShowcaseData.waGroup || '',
+        gallery: publicShowcaseData.gallery || [],
+        updated_at: Date.now()
+      })
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
   }
