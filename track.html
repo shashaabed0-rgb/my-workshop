@@ -406,8 +406,12 @@
           return;
         }
         let html = '';
-        if (data.customerType === 'فني') {
-          html += `<div class="cust-banner" style="margin-bottom:10px;"><span>🔧 ${esc(data.customerName)} (فني)</span><span>الأجهزة: ${data.items.length}</span></div>`;
+        if (data.customerName) {
+          if (data.customerType === 'فني') {
+            html += `<div class="cust-banner" style="margin-bottom:10px;"><span>🔧 ${esc(data.customerName)} (فني)</span><span>الأجهزة: ${data.items.length}</span></div>`;
+          } else {
+            html += `<div class="cust-banner" style="margin-bottom:10px;"><span>👤 ${esc(data.customerName)}</span><span>حالة الصيانة</span></div>`;
+          }
         }
         html += '<div class="results-grid">' + data.items.map(it => {
           const st = getStageInfo(it);
@@ -419,7 +423,7 @@
           return `
             <div class="dev-card">
               <div class="dev-top">
-                <span class="receipt-num">وصل #${esc(it.receiptId)}</span>
+                <span class="receipt-num">وصل ${esc(it.receiptId)}</span>
                 <span class="status-pill ${st.cls}">${st.text}</span>
               </div>
               <div class="dev-name">${esc(it.deviceType || 'جهاز')}</div>

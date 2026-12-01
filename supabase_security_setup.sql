@@ -378,7 +378,7 @@ begin
     'found', true,
     'appTitle', coalesce(v_title, 'مركز الدمشقي للصيانة'),
     'customerType', v_match.customer_type,
-    'customerName', case when v_match.customer_type = 'فني' then v_match.name else '' end,
+    'customerName', coalesce(v_match.name, ''),
     'items', v_items
   );
 end;

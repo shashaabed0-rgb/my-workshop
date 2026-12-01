@@ -2274,7 +2274,7 @@
 
     <button type="button" class="sidebar-direct-btn" onclick="openAboutModal(); toggleSidebar();">
       <span class="drawer-header-right"><span class="drawer-icon">ℹ️</span><span>حول التطبيق</span></span>
-      <span style="font-size:11px; font-weight:800; color:#64748b;">v1.0.1</span>
+      <span style="font-size:11px; font-weight:800; color:#64748b;">v1.0.2</span>
     </button>
 
     <div class="sidebar-group-label" id="sidebarAdminGroupLabel">الإدارة والضبط</div>
@@ -2305,7 +2305,7 @@
       </div>
       <div style="text-align:center; padding:6px 0;">
         <div style="font-size:17px; font-weight:900; color:var(--accent-dark);">مركز الدمشقي للصيانة</div>
-        <div style="font-size:12.5px; font-weight:800; color:#64748b; margin-top:2px;">الإصدار v1.0.1</div>
+        <div style="font-size:12.5px; font-weight:800; color:#64748b; margin-top:2px;">الإصدار v1.0.2</div>
       </div>
       <div class="delivery-summary-box" style="font-size:12.5px; line-height:1.8;">
         <strong>أبرز الميزات:</strong><br>
@@ -2465,68 +2465,85 @@
   </div>
 
 <div class="modal-overlay" id="editDeviceModal">
-    <div class="modal-box">
-      <div class="modal-title">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-title" style="border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
         <span>تعديل ملف رقم <span id="editReceiptLabel" style="color:var(--accent-dark); font-weight:900;"></span></span>
         <button class="menu-btn" onclick="closeEditModal()">✕</button>
       </div>
       <input type="hidden" id="editDeviceIndex">
 
-      <div class="form-group">
-        <label>الباركود</label>
-        <div class="search-bar">
-          <input type="text" id="editBarcode" placeholder="اختياري">
-          <button class="scan-btn" onclick="startScan('editBarcode')">📷 مسح</button>
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px; margin-bottom:10px;">
+        <div style="font-size:11.5px; font-weight:900; color:#475569; margin-bottom:8px;">بيانات صاحب الجهاز</div>
+        <div class="actions-row" style="gap:8px; margin-bottom:6px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>الاسم</label>
+            <input type="text" id="editName">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>رقم الهاتف</label>
+            <input type="tel" id="editPhone" placeholder="09xxxxxxxx" style="direction:ltr; text-align:right;">
+          </div>
+        </div>
+        <div class="actions-row" style="gap:8px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>نوع الجهاز</label>
+            <input type="text" id="editDeviceType">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>التصنيف</label>
+            <select id="editCustomerType">
+              <option value="زبون">عادي</option>
+              <option value="فني">فني</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <div class="form-group">
-        <label>اسم الزبون</label>
-        <input type="text" id="editName">
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px; margin-bottom:10px;">
+        <div style="font-size:11.5px; font-weight:900; color:#475569; margin-bottom:8px;">تفاصيل العطل والصيانة</div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>الباركود</label>
+          <div class="search-bar">
+            <input type="text" id="editBarcode" placeholder="اختياري">
+            <button type="button" class="scan-btn" onclick="startScan('editBarcode')">📷 مسح</button>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>العطل</label>
+          <textarea id="editIssue" style="min-height:54px;"></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>القطع المستبدلة / الصيانة</label>
+          <textarea id="editWorkDone" style="min-height:54px;"></textarea>
+        </div>
       </div>
-      <div class="form-group">
-        <label>رقم الهاتف</label>
-        <input type="tel" id="editPhone" placeholder="09xxxxxxxx">
+
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px; margin-bottom:12px;">
+        <div style="font-size:11.5px; font-weight:900; color:#475569; margin-bottom:8px;">الحالة والتكلفة</div>
+        <div class="actions-row" style="gap:8px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>التكلفة</label>
+            <input type="text" id="editCost">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>حالة الملف</label>
+            <select id="editStatus">
+              <option value="open">ملف مفتوح (قيد الصيانة)</option>
+              <option value="closed">انتهاء الصيانة (جاهز للتسليم)</option>
+              <option value="delivered">تم التسليم</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:8px; margin-bottom:0;">
+          <label>حالة الدفع (عند التسليم)</label>
+          <select id="editPaymentStatus">
+            <option value="">غير محدد</option>
+            <option value="cash">كاش</option>
+            <option value="debt">دين</option>
+          </select>
+        </div>
       </div>
-      <div class="form-group">
-        <label>نوع الجهاز</label>
-        <input type="text" id="editDeviceType">
-      </div>
-      <div class="form-group">
-        <label>تصنيف الزبون</label>
-        <select id="editCustomerType">
-          <option value="زبون">زبون</option>
-          <option value="فني">فني</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>العطل</label>
-        <textarea id="editIssue"></textarea>
-      </div>
-      <div class="form-group">
-        <label>القطع المستبدلة / الصيانة</label>
-        <textarea id="editWorkDone"></textarea>
-      </div>
-      <div class="form-group">
-        <label>التكلفة</label>
-        <input type="text" id="editCost">
-      </div>
-      <div class="form-group">
-        <label>حالة الملف</label>
-        <select id="editStatus">
-          <option value="open">ملف مفتوح (قيد الصيانة)</option>
-          <option value="closed">انتهاء الصيانة (جاهز للتسليم)</option>
-          <option value="delivered">تم التسليم</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>حالة الدفع (عند التسليم)</label>
-        <select id="editPaymentStatus">
-          <option value="">غير محدد</option>
-          <option value="cash">كاش</option>
-          <option value="debt">دين</option>
-        </select>
-      </div>
+
       <div class="actions-row">
         <button type="button" class="btn-success" onclick="saveEditedDevice()">💾 حفظ التعديلات</button>
         <button type="button" class="btn-share" onclick="closeEditModal()">إلغاء</button>
@@ -3235,30 +3252,45 @@
     showLoginPage();
   }
 
-  async function refreshAuthTokenIfNeeded() {
+  let refreshTokenPromise = null;
+  let lastSyncAttemptAt = 0;
+
+  async function refreshAuthTokenIfNeeded(force = false) {
     if (!authSession || !authSession.refresh_token) return false;
-    if (authSession.expires_at && Date.now() < authSession.expires_at - 120000) return true;
-    if (!navigator.onLine) return true; // العمل أوفلاين بالجلسة المحلية
+    if (!force && authSession.expires_at && Date.now() < authSession.expires_at - 120000) return true;
+    if (!navigator.onLine) return true;
+    if (refreshTokenPromise) return await refreshTokenPromise;
+    refreshTokenPromise = (async () => {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+          method: 'POST',
+          headers: { 'apikey': SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: authSession.refresh_token })
+        });
+        if (res.status === 400 || res.status === 401) {
+          return 'expired';
+        }
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (data && data.access_token) {
+          authSession = {
+            access_token: data.access_token,
+            refresh_token: data.refresh_token || authSession.refresh_token,
+            expires_at: Date.now() + ((data.expires_in || 3600) * 1000),
+            uid: authSession.uid || '',
+            email: (data.user && data.user.email) ? data.user.email : authSession.email
+          };
+          safeSetStorage('dimashqi_auth_session', JSON.stringify(authSession));
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    })();
     try {
-      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
-        method: 'POST',
-        headers: { 'apikey': SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_token: authSession.refresh_token })
-      });
-      if (!res.ok) return false;
-      const data = await res.json();
-      if (data && data.access_token) {
-        authSession = {
-          access_token: data.access_token,
-          refresh_token: data.refresh_token || authSession.refresh_token,
-          expires_at: Date.now() + ((data.expires_in || 3600) * 1000),
-          uid: authSession.uid || '', email: (data.user && data.user.email) ? data.user.email : authSession.email
-        };
-        safeSetStorage('dimashqi_auth_session', JSON.stringify(authSession));
-        return true;
-      }
-    } catch (e) {}
-    return false;
+      return await refreshTokenPromise;
+    } finally {
+      refreshTokenPromise = null;
+    }
   }
 
   async function submitFullPageLogin() {
@@ -3514,22 +3546,44 @@
   }
 
   async function syncWithCloudNow(manual = false) {
-    if (!authSession || !authSession.access_token || isSyncingNow) return;
+    if (!authSession || !authSession.access_token) return;
+    if (isSyncingNow && (Date.now() - lastSyncAttemptAt) < 20000) return;
     if (!navigator.onLine) { updateCloudStatusUI('error'); if (manual) showToast('أنت الآن في وضع عدم الاتصال'); return; }
     isSyncingNow = true;
+    lastSyncAttemptAt = Date.now();
     if (manual) updateCloudStatusUI('syncing');
-    await refreshAuthTokenIfNeeded();
+
+    const refRes = await refreshAuthTokenIfNeeded(false);
+    if (refRes === 'expired') {
+      isSyncingNow = false;
+      updateCloudStatusUI('error');
+      showToast('⚠️ انتهت جلسة الدخول، يرجى إعادة تسجيل الدخول');
+      logoutCurrentUser();
+      return;
+    }
 
     try {
-      // 1) تحديث حضور المستخدم الحالي بأمان عبر RPC
       fetch(`${SUPABASE_URL}/rest/v1/rpc/update_my_presence`, {
         method: 'POST', headers: getSupabaseHeaders(), body: '{}'
       }).catch(() => {});
 
-      // 2) جلب الحسابات والصلاحيات من profiles
-      const pRes = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=id,email,name,title,role,active,perms,last_seen&order=created_at.asc`, {
+      let pRes = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=id,email,name,title,role,active,perms,last_seen&order=created_at.asc`, {
         headers: getSupabaseHeaders()
       });
+      if (pRes.status === 401) {
+        const forced = await refreshAuthTokenIfNeeded(true);
+        if (forced === 'expired') {
+          isSyncingNow = false;
+          showToast('⚠️ انتهت جلسة الدخول، يرجى إعادة تسجيل الدخول');
+          logoutCurrentUser();
+          return;
+        }
+        if (forced === true) {
+          pRes = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=id,email,name,title,role,active,perms,last_seen&order=created_at.asc`, {
+            headers: getSupabaseHeaders()
+          });
+        }
+      }
       if (pRes.ok) {
         const pRows = await pRes.json();
         if (Array.isArray(pRows)) {
@@ -3544,16 +3598,22 @@
         }
       }
 
-      // 3) جلب الأجهزة من جدول devices
-      const dRes = await fetch(`${SUPABASE_URL}/rest/v1/devices?select=*&order=receipt_id.desc`, {
+      let dRes = await fetch(`${SUPABASE_URL}/rest/v1/devices?select=*&order=receipt_id.desc`, {
         headers: getSupabaseHeaders()
       });
+      if (dRes.status === 401) {
+        const forcedD = await refreshAuthTokenIfNeeded(true);
+        if (forcedD === true) {
+          dRes = await fetch(`${SUPABASE_URL}/rest/v1/devices?select=*&order=receipt_id.desc`, {
+            headers: getSupabaseHeaders()
+          });
+        }
+      }
       if (!dRes.ok) throw new Error('HTTP ' + dRes.status);
       const dRows = await dRes.json();
       const remoteDevices = Array.isArray(dRows) ? dRows.map(dbRowToDevice) : [];
       const remoteMaxUpdated = remoteDevices.reduce((mx, d) => Math.max(mx, Number(d.updatedAt || 0)), 0);
 
-      // 4) جلب الإعدادات
       const sRes = await fetch(`${SUPABASE_URL}/rest/v1/app_settings?select=*`, { headers: getSupabaseHeaders() });
       if (sRes.ok) {
         const sRows = await sRes.json();
@@ -3567,7 +3627,6 @@
         }
       }
 
-      // 5) جلب سجل التدقيق للمدير فقط (آخر 10 أيام)
       if (isManager()) {
         const cutoff = Date.now() - AUDIT_RETENTION_MS;
         const aRes = await fetch(`${SUPABASE_URL}/rest/v1/audit_logs?ts=gte.${cutoff}&order=ts.desc&limit=350`, { headers: getSupabaseHeaders() });
@@ -3617,6 +3676,17 @@
 
   window.addEventListener('online', () => { updateCloudStatusUI('syncing'); flushOfflineQueueAndSync(); });
   window.addEventListener('offline', () => { updateCloudStatusUI('error'); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && authSession && authSession.access_token) {
+      startCloudAutoSyncLoop();
+      flushOfflineQueueAndSync();
+    }
+  });
+  window.addEventListener('focus', () => {
+    if (authSession && authSession.access_token) {
+      flushOfflineQueueAndSync();
+    }
+  });
 
   function renderPresenceListUI() {
     const container = document.getElementById('onlineStaffPresenceList');
@@ -4615,7 +4685,7 @@
     document.getElementById('duplicateDeviceDetails').innerHTML = `
       <div class="info-table" style="margin-bottom:8px;">
         <div class="info-row"><span class="info-key">رقم الوصل:</span><span class="info-val">${escHtml(ex.receiptId)}</span></div>
-        <div class="info-row"><span class="info-key">الزبون:</span><span class="info-val">${escHtml(ex.name)}</span></div>
+        <div class="info-row"><span class="info-key">الاسم:</span><span class="info-val">${escHtml(ex.name)}</span></div>
         <div class="info-row"><span class="info-key">الجهاز:</span><span class="info-val">${escHtml(ex.deviceType)}</span></div>
       </div>${buildHistoryHtml(compiledBarcodeHistory, ex.deviceType)}`;
     document.getElementById('duplicateModal').classList.add('open');
@@ -4809,13 +4879,13 @@
     card.className = `device-card ${theme.cardClass} ${(d.customerApproved && d.status === 'open' && d.subStage === 'in_maintenance') ? 'card-approved' : ''} ${isExpanded ? 'expanded' : ''}`;
 
     const returnTxt = d.isReturn ? `<span class="return-text-plain">(مرتجع ${d.returnCount || 1})</span>` : '';
-    const custBadge = (d.customerType === 'فني' ? '<span class="badge-tech">فني</span>' : '') + ((d.customerApproved && d.status === 'open' && d.subStage === 'in_maintenance') ? ' <span class="badge-approved">✓ موافقة الزبون</span>' : '');
+    const custBadge = (d.customerType === 'فني' ? '<span class="badge-tech">فني</span>' : '') + ((d.customerApproved && d.status === 'open' && d.subStage === 'in_maintenance') ? ' <span class="badge-approved">✓ تمت الموافقة</span>' : '');
 
     const headerHtml = `
       <div class="card-collapsed-bar" onclick="toggleCardAccordion(this)">
         <div class="collapsed-main-info">
           <div class="collapsed-top-line">
-            <span class="receipt-plain">#${escHtml(d.receiptId)}</span><span style="color:#94a3b8;">•</span>
+            <span class="receipt-plain">${escHtml(d.receiptId)}</span><span style="color:#94a3b8;">•</span>
             <span class="collapsed-cust-name">${escHtml(d.name || 'بدون اسم')}</span> ${custBadge} ${returnTxt}
           </div>
           <div class="collapsed-device-name">${escHtml(d.deviceType || 'جهاز غير محدد')}</div>
@@ -5079,7 +5149,7 @@
     const idx = parseInt(document.getElementById('deliveryPaymentDeviceIndex').value, 10);
     const d = devices[idx]; closeDeliveryPaymentModal(); if (!d) return;
     d.status = 'delivered'; d.paymentStatus = type === 'debt' ? 'debt' : 'cash'; d.dateDelivered = getCleanDate(); d.deliveredBy = getCurrentUser().name; d.updatedAt = Date.now();
-    appendDeviceWorkLog(d, type === 'debt' ? 'سلّم الجهاز للزبون (دين)' : 'سلّم الجهاز للزبون (كاش)');
+    appendDeviceWorkLog(d, type === 'debt' ? 'تم تسليم الجهاز (دين)' : 'تم تسليم الجهاز (كاش)');
     recordAuditEvent('deliver', type === 'debt' ? 'تسليم بالدين' : 'تسليم كاش', `وصل ${d.receiptId} (${d.name}) • ${d.cost || '-'}`, d.receiptId);
     updateCounter(); markPendingAndPush({ type: 'upsert_device', row: deviceToDbRow(d) }); refreshActiveViews();
   }
@@ -5127,18 +5197,65 @@
       recordAuditEvent('edit', 'تعديل ملف جهاز', `تم تعديل الوصل ${d.receiptId} (${d.name})`, d.receiptId);
     }
 
+    const newName = nEl.value.trim();
+    const newPhone = document.getElementById('editPhone').value.trim();
+    const newType = normalizeCustomerType(document.getElementById('editCustomerType').value);
+
     Object.assign(d, {
       barcode: document.getElementById('editBarcode').value.trim(),
-      name: nEl.value.trim(), phone: document.getElementById('editPhone').value.trim(),
-      deviceType: tEl.value.trim(), customerType: normalizeCustomerType(document.getElementById('editCustomerType').value),
-      issue: iEl.value.trim(), workDone: document.getElementById('editWorkDone').value.trim(),
-      cost: nextCost, status: document.getElementById('editStatus').value,
+      name: newName,
+      phone: newPhone,
+      deviceType: tEl.value.trim(),
+      customerType: newType,
+      issue: iEl.value.trim(),
+      workDone: document.getElementById('editWorkDone').value.trim(),
+      cost: nextCost,
+      status: document.getElementById('editStatus').value,
       paymentStatus: document.getElementById('editStatus').value === 'delivered' ? document.getElementById('editPaymentStatus').value : '',
       updatedAt: Date.now()
     });
     if (d.status === 'closed' && !d.dateClosed) d.dateClosed = getCleanDate();
     if (d.status === 'delivered' && !d.dateDelivered) d.dateDelivered = getCleanDate();
-    updateCounter(); markPendingAndPush({ type: 'upsert_device', row: deviceToDbRow(d) }); closeEditModal(); refreshActiveViews(idx);
+
+    const extraUpdatedRows = [];
+    if (d.customerType === 'فني') {
+      const nameNorm = newName.toLowerCase();
+      const sameTechCards = devices.filter((other, oi) => oi !== idx && normalizeCustomerType(other.customerType) === 'فني' && String(other.name || '').trim().toLowerCase() === nameNorm);
+      const existingTechWithCode = sameTechCards.find(o => o.trackCode && String(o.trackCode).trim().length >= 6);
+      const unifiedTrackCode = existingTechWithCode ? existingTechWithCode.trackCode : (d.trackCode || generateTrackCode('فني'));
+      d.trackCode = unifiedTrackCode;
+
+      let unifiedPhone = newPhone;
+      if (!unifiedPhone) {
+        const existingWithPhone = sameTechCards.find(o => o.phone && String(o.phone).trim());
+        if (existingWithPhone) {
+          unifiedPhone = String(existingWithPhone.phone).trim();
+          d.phone = unifiedPhone;
+        }
+      }
+
+      sameTechCards.forEach(other => {
+        let changedOther = false;
+        if (other.trackCode !== unifiedTrackCode) {
+          other.trackCode = unifiedTrackCode;
+          changedOther = true;
+        }
+        if (unifiedPhone && other.phone !== unifiedPhone) {
+          other.phone = unifiedPhone;
+          changedOther = true;
+        }
+        if (changedOther) {
+          other.updatedAt = Date.now();
+          extraUpdatedRows.push(deviceToDbRow(other));
+        }
+      });
+    }
+
+    updateCounter();
+    markPendingAndPush({ type: 'upsert_device', row: deviceToDbRow(d) });
+    extraUpdatedRows.forEach(r => markPendingAndPush({ type: 'upsert_device', row: r }));
+    closeEditModal();
+    refreshActiveViews(idx);
   }
   function askDeleteDeviceFile(idx) {
     if (!hasPermission('canDelete')) { showConfirm('عذراً، لا تملك صلاحية الحذف.', '🔒'); return; }
@@ -5171,7 +5288,7 @@
     if (cfg.showStatus) {
       lines.push('━━━━━━━━━━━━━━');
       if (dev.status === 'delivered' && dev.paymentStatus === 'debt') lines.push(`*الحالة: مسلّم (بالدين).* المبلغ المستحق: ${effCost}`);
-      else if (dev.status === 'delivered') lines.push('*الحالة: تم تسليم الجهاز للزبون بنجاح.*');
+      else if (dev.status === 'delivered') lines.push('*الحالة: تم تسليم الجهاز بنجاح.*');
       else if (dev.status === 'closed' || isReady) lines.push('*الحالة: الجهاز جاهز، تفضل بالاستلام.*');
       else lines.push('*الحالة: الجهاز قيد الفحص والصيانة.*');
     }
