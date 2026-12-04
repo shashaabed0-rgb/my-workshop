@@ -3402,6 +3402,10 @@
   }
 
   function queueOfflineOp(op) {
+    if (op && op.type === 'upsert_device' && op.row) {
+      const rid = String(op.row.receipt_id);
+      offlineQueue = offlineQueue.filter(item => !(item.type === 'upsert_device' && String(item.row?.receipt_id) === rid));
+    }
     offlineQueue.push(op);
     saveOfflineQueue();
   }
@@ -3598,20 +3602,47 @@
         }
       }
 
-      let dRes = await fetch(`${SUPABASE_URL}/rest/v1/devices?select=*&order=receipt_id.desc`, {
+      const isDeltaFetch = !manual && lastSyncedRemoteUpdatedAt > 0 && devices.length > 0;
+      const devicesEndpoint = isDeltaFetch
+        ? `${SUPABASE_URL}/rest/v1/devices?select=*&updated_at=gt.${lastSyncedRemoteUpdatedAt}&order=receipt_id.desc`
+        : `${SUPABASE_URL}/rest/v1/devices?select=*&order=receipt_id.desc`;
+
+      let dRes = await fetch(devicesEndpoint, {
         headers: getSupabaseHeaders()
       });
       if (dRes.status === 401) {
         const forcedD = await refreshAuthTokenIfNeeded(true);
         if (forcedD === true) {
-          dRes = await fetch(`${SUPABASE_URL}/rest/v1/devices?select=*&order=receipt_id.desc`, {
+          dRes = await fetch(devicesEndpoint, {
             headers: getSupabaseHeaders()
           });
         }
       }
       if (!dRes.ok) throw new Error('HTTP ' + dRes.status);
       const dRows = await dRes.json();
-      const remoteDevices = Array.isArray(dRows) ? dRows.map(dbRowToDevice) : [];
+      const incomingDevices = Array.isArray(dRows) ? dRows.map(dbRowToDevice) : [];
+
+      let remoteDevices = [];
+      if (isDeltaFetch) {
+        const mergedMap = new Map(devices.map(item => [String(item.receiptId), item]));
+        incomingDevices.forEach(item => {
+          if (!deletedDeviceKeys.includes(String(item.receiptId))) {
+            mergedMap.set(String(item.receiptId), item);
+          }
+        });
+
+        const idsRes = await fetch(`${SUPABASE_URL}/rest/v1/devices?select=receipt_id`, { headers: getSupabaseHeaders() });
+        if (idsRes.ok) {
+          const idRows = await idsRes.json();
+          const activeRemoteIds = new Set((Array.isArray(idRows) ? idRows : []).map(r => String(r.receipt_id)));
+          for (const key of mergedMap.keys()) {
+            if (!activeRemoteIds.has(key)) mergedMap.delete(key);
+          }
+        }
+        remoteDevices = Array.from(mergedMap.values()).sort((a, b) => Number(b.receiptId) - Number(a.receiptId));
+      } else {
+        remoteDevices = incomingDevices.filter(item => !deletedDeviceKeys.includes(String(item.receiptId)));
+      }
       const remoteMaxUpdated = remoteDevices.reduce((mx, d) => Math.max(mx, Number(d.updatedAt || 0)), 0);
 
       const sRes = await fetch(`${SUPABASE_URL}/rest/v1/app_settings?select=*`, { headers: getSupabaseHeaders() });
@@ -5261,13 +5292,18 @@
     if (!hasPermission('canDelete')) { showConfirm('عذراً، لا تملك صلاحية الحذف.', '🔒'); return; }
     const d = devices[idx]; if (!d) return;
     showConfirm(`هل تريد حذف الوصل ${d.receiptId} (${d.name}) نهائياً؟`, '🗑️', () => {
-      if (!deletedDeviceKeys.includes(String(d.receiptId))) {
-        deletedDeviceKeys.push(String(d.receiptId));
+      const targetId = String(d.receiptId);
+      if (!deletedDeviceKeys.includes(targetId)) {
+        deletedDeviceKeys.push(targetId);
         safeSetStorage('dimashqi_deleted_keys', JSON.stringify(deletedDeviceKeys));
       }
       recordAuditEvent('delete', 'حذف ملف جهاز', `تم حذف الوصل ${d.receiptId} • ${d.name} • ${d.deviceType} • ${d.cost || '-'}`, d.receiptId);
       devices.splice(idx, 1);
-      updateCounter(); markPendingAndPush({ type: 'upsert_device', row: deviceToDbRow(d) }); refreshActiveViews();
+      offlineQueue = offlineQueue.filter(op => !(op.type === 'upsert_device' && String(op.row?.receipt_id) === targetId));
+      saveOfflineQueue();
+      updateCounter();
+      markPendingAndPush({ type: 'delete_device', receiptId: targetId });
+      refreshActiveViews();
     });
   }
 
